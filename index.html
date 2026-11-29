@@ -613,6 +613,7 @@
             <div class="setRow"><span>Map</span>
               <span class="seg"><button data-map-pick="street">Street</button><button data-map-pick="satellite">Satellite</button></span></div>
             <label class="check setRow"><span>🔊 Voice guidance while driving</span><input type="checkbox" id="voiceBox"></label>
+            <label class="check setRow" id="duckRow" hidden><span>🎵 Lower music while giving directions (Android test)</span><input type="checkbox" id="duckBox"></label>
             <label class="check setRow"><span>Turn the map to face where you are heading</span><input type="checkbox" id="headingUpBox"></label>
           </section>
 
@@ -2202,11 +2203,17 @@
     }
     document.querySelectorAll('[data-theme-pick]').forEach(b => { b.onclick = () => { applyTheme(b.dataset.themePick); syncAppSettings(); }; });
     document.querySelectorAll('[data-map-pick]').forEach(b => { b.onclick = () => { setBaseMap(b.dataset.mapPick); syncAppSettings(); }; });
+    {
+      const row = document.getElementById('duckRow'), box = document.getElementById('duckBox');
+      row.hidden = !isAndroid();
+      box.checked = duckOn();
+      box.addEventListener('change', () => { try { localStorage.setItem('androidDuck', box.checked ? '1' : '0'); } catch (e) { } });
+    }
     document.getElementById('headingUpBox').addEventListener('change', (event) => {
       try { localStorage.setItem('mapRotate', event.target.checked ? 'heading' : 'north'); } catch (e) { }
       syncRecenterTile();
     });
-    const APP_VERSION = 'v36';
+    const APP_VERSION = 'v37';
     document.getElementById('appVersion').textContent = 'TruckRoute ' + APP_VERSION;
 
     // ----- Saved: places you use often (the other two parts, favorites and trips, draw themselves) -----
@@ -2604,6 +2611,39 @@
     document.addEventListener('pointerdown', () => {
       if (voiceAudio && voiceAudio.state !== 'running' && document.getElementById('voiceBox').checked) unlockVoice();
     }, { passive: true });
+    // ----- Android: lower the music with a short clip -----
+    function isAndroid() { return /Android/i.test(navigator.userAgent); }       // a function: Settings asks this while the app is starting
+    function duckOn() { if (!isAndroid()) return false; try { return localStorage.getItem('androidDuck') !== '0'; } catch (e) { return true; } }
+    var duckPlayer = null, duckClips = {};
+    // A sound file made right here: the two-note chime, then silence. Kept under 5 seconds, because Android treats a sound
+    // that short as a notification and turns other apps down (instead of pausing them, as it does for music).
+    function duckClip(seconds) {
+      const sec = Math.min(4.6, Math.max(1.5, Math.ceil(seconds * 2) / 2));
+      if (duckClips[sec]) return duckClips[sec];
+      const rate = 22050, n = Math.round(sec * rate), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+      const text = (at, str) => { for (let i = 0; i < str.length; i++) v.setUint8(at + i, str.charCodeAt(i)); };
+      text(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); text(8, 'WAVE'); text(12, 'fmt '); v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true); text(36, 'data'); v.setUint32(40, n * 2, true);
+      for (let i = 0; i < n; i++) {
+        const t = i / rate; let x = 0;
+        for (const [hz, from] of [[988, 0.02], [740, 0.18]]) {
+          const u = t - from;
+          if (u >= 0 && u < 0.15) x += Math.sin(2 * Math.PI * hz * u) * Math.min(1, u / 0.02) * Math.exp(-u * 18);
+        }
+        v.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, x * 0.8)) * 32767), true);
+      }
+      return (duckClips[sec] = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
+    }
+    async function playDuckClip(text) {            // true if the clip started (it plays the chime itself)
+      try {
+        if (!duckPlayer) duckPlayer = new Audio();
+        duckPlayer.src = duckClip(0.9 + text.length / 13);              // about how long the voice will talk
+        duckPlayer.volume = 1;
+        await Promise.race([duckPlayer.play(), new Promise((ok, no) => setTimeout(() => no(new Error('slow')), 700))]);
+        return true;
+      } catch (e) { return false; }
+    }
     function chime() {                            // about a third of a second: a high note then a lower one
       if (!voiceAudio || voiceAudio.state !== 'running') return 0;
       try {
@@ -2636,7 +2676,7 @@
           try { await Promise.race([voiceAudio.resume(), new Promise(r => setTimeout(r, 400))]); } catch (e) { }
         }
         if (window.speechSynthesis.paused) window.speechSynthesis.resume();         // a voice left paused while away
-        const wait = chime();
+        const wait = (duckOn() && await playDuckClip(text)) ? 380 : chime();         // Android test: the clip chimes and lowers the music
         setTimeout(() => { try { window.speechSynthesis.speak(u); } catch (e) { done(); } }, wait);
       } catch (e) { }
     }
