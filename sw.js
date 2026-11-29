@@ -3,9 +3,9 @@
 // so the app opens instantly and even opens with no signal.
 // It does NOT store routes, stops or map pictures - those always come live from the internet.
 
-const CACHE = 'truckroute-v38';   // change this number whenever the app files change, to force an update
+const CACHE = 'truckroute-v39';   // change this number whenever the app files change, to force an update
 const LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
-const APP_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/badge-96.png',
+const APP_FILES = ['./', 'index.html', 'manifest.webmanifest', 'privacy.html', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/badge-96.png',
   // the map library and its little pictures (pins, buttons), saved up front so the app can start with no signal
   LEAFLET + 'leaflet.min.css', LEAFLET + 'leaflet.min.js',
   LEAFLET + 'images/marker-icon.png', LEAFLET + 'images/marker-icon-2x.png', LEAFLET + 'images/marker-shadow.png', LEAFLET + 'images/layers.png',

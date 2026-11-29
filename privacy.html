@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TruckRoute Privacy</title>
+  <style>
+    :root { --bg: #f4f5f7; --card: #ffffff; --text: #14181f; --muted: #5b6573; --line: #e2e5ea; --accent: #d97706; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0f1218; --card: #181c24; --text: #e8ebf0; --muted: #9aa4b2; --line: #2a303b; --accent: #f5a623; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 6px; margin-bottom: 14px; }
+    h1 { font-size: 26px; margin: 0 0 4px; }
+    h2 { font-size: 18px; margin: 0 0 8px; }
+    p, li { margin: 0 0 12px; }
+    ul { padding-left: 20px; margin: 0 0 12px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .short { border-left: 4px solid var(--accent); }
+    a { color: var(--accent); font-weight: 700; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>TruckRoute privacy policy</h1>
+  <p class="muted">Last updated November 29, 2026. TruckRoute is a truck GPS app that is still being tested.</p>
+
+  <div class="card short">
+    <h2>The short version</h2>
+    <ul>
+      <li>No account, no ads, and we never sell or share your information for advertising.</li>
+      <li>Your location is used to find routes and stops. We don't keep a record of where you go.</li>
+      <li>Your truck details, saved places and settings stay on your phone.</li>
+      <li>If you send feedback, we keep that message so we can fix problems.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>What stays on your phone</h2>
+    <p>These are saved only in the app on your phone, and are deleted if you delete the app or clear its data:</p>
+    <ul>
+      <li>Your truck's size and weight, route options and app settings</li>
+      <li>Saved places, recent trips and a trip in progress</li>
+      <li>Diesel prices you type in</li>
+      <li>A random code the app makes up for your phone (explained below)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>What is sent to map services, and why</h2>
+    <p>To show the map, find a truck route, find stops along it, and name the town you're in, the app sends places
+      (such as your position, your destination, or the route line) and the words you search for to these services:</p>
+    <ul>
+      <li><strong>HERE Technologies</strong>, for truck routes, traffic, addresses and stops. These requests go through the
+        TruckRoute server, which passes them on and returns the answer. The server does not save the places or words in them.</li>
+      <li><strong>Free OpenStreetMap services</strong>, used as a backup and for some details: Photon (Komoot), Nominatim,
+        Overpass and the Valhalla route planner (FOSSGIS).</li>
+      <li><strong>Map pictures</strong> from OpenFreeMap and OpenStreetMap, and satellite pictures from Esri.</li>
+    </ul>
+    <p>Like any website, these services can see your internet address and the part of the map being asked for.
+      Their own privacy policies apply to what they do with it.</p>
+  </div>
+
+  <div class="card">
+    <h2>What the TruckRoute server keeps</h2>
+    <ul>
+      <li><strong>Usage counts.</strong> To keep costs in check, the server counts how many map requests are made each day,
+        of each kind, and from each phone. Phones appear only as a scrambled version of the random code, never by name,
+        number or location. These counts are deleted after 120 days.</li>
+      <li><strong>Feedback you send.</strong> Your message, the app version, your phone type (iPhone, Android or computer),
+        and contact details only if you choose to type them in. It is read only by the developer, used only to answer you and
+        improve the app, and deleted once it's no longer needed.</li>
+      <li><strong>Short technical logs</strong> (the kind of request, whether it worked and how long it took), kept briefly by
+        our hosting company, Cloudflare. They don't include places or search words.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Your location</h2>
+    <p>The app asks for your location only to show where you are, guide you, and find stops ahead. You can turn location off
+      for the app in your phone's settings at any time; the map and route search still work, but turn-by-turn guidance won't.</p>
+  </div>
+
+  <div class="card">
+    <h2>Children</h2>
+    <p>TruckRoute is made for professional drivers and isn't meant for children under 13.</p>
+  </div>
+
+  <div class="card">
+    <h2>Changes and questions</h2>
+    <p>If this policy changes, the date at the top will change too, and big changes will be shown in the app.</p>
+    <p>Questions, or want your feedback messages deleted? Open the app and go to <strong>Settings → Send feedback</strong>.</p>
+  </div>
+
+  <p class="muted"><a href="./">← Back to TruckRoute</a></p>
+</main>
+</body>
+</html>

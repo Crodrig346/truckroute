@@ -87,7 +87,62 @@
     .voiceTile a.on, .voiceTile a.on:hover { color: var(--accent-ink); background: var(--accent); }
     .voiceTile a.on .slash, .voiceTile a:not(.on) .wave { display: none; }
     /* ----- "Map view" card (opens from the layers button) ----- */
-    #mapOptsShade { position: fixed; inset: 0; z-index: 1999; }
+    #mapOptsShade, #filterShade { position: fixed; inset: 0; z-index: 1999; }
+    /* The safety notice (first open, and from Settings > About) */
+    #safetyShade { position: fixed; inset: 0; z-index: 3000; background: rgba(10, 14, 20, .62); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    #safetyBox { width: 100%; max-width: 420px; max-height: calc(100vh - 32px); overflow-y: auto; background: var(--card); color: var(--text); border-radius: 18px;
+      box-shadow: var(--shadow); padding: 20px 18px 16px; }
+    #safetyBox h2 { margin: 0 0 4px; font-size: 20px; }
+    #safetyBox .sbSub { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+    #safetyBox ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+    #safetyBox li { display: flex; gap: 10px; font-size: 15px; line-height: 1.35; }
+    #safetyBox li b { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--field); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    #safetyBox .sbPriv { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+    #safetyBox .sbPriv a { color: var(--accent); font-weight: 700; }
+    #safetyBox .sbOk { width: 100%; height: 48px; margin-top: 14px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+    /* Send feedback */
+    #setFeedback textarea { width: 100%; min-height: 130px; box-sizing: border-box; border: 2px solid var(--line); border-radius: 12px; background: var(--field); color: var(--text);
+      font: inherit; font-size: 16px; padding: 10px 12px; resize: vertical; }
+    #setFeedback input[type=text] { width: 100%; box-sizing: border-box; height: 44px; border: 2px solid var(--line); border-radius: 12px; background: var(--field); color: var(--text); font: inherit; font-size: 16px; padding: 0 12px; }
+    #setFeedback .fbLabel { display: block; margin: 12px 0 6px; font-weight: 700; font-size: 14px; }
+    #fbSend { width: 100%; height: 48px; margin-top: 14px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+    #fbSend:disabled { opacity: .55; }
+    #fbStatus { margin-top: 10px; font-size: 14px; font-weight: 700; min-height: 18px; }
+    #setFeedback .hint a { color: var(--accent); font-weight: 700; }
+    #fbStatus.ok { color: #16a34a; } #fbStatus.bad { color: var(--warn); }
+    #setAbout .aboutBtns { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    #setAbout .aboutBtns a, #setAbout .aboutBtns button { flex: 1; min-width: 140px; height: 42px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 10px;
+      background: var(--field); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+    /* The Filters card: which stops get pins on the map */
+    #filterTile { position: relative; }
+    #filterTile .fCount { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--accent);
+      color: var(--accent-ink); font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--card); }
+    #filterTile.on .fCount { background: var(--card); color: var(--text); }
+    #filterCard { position: fixed; z-index: 2000; width: 300px; max-width: calc(100vw - 76px); max-height: calc(100vh - 16px); overflow-y: auto;
+      background: var(--card); color: var(--text); border-radius: 16px; box-shadow: var(--shadow); padding: 12px 12px 10px; transform-origin: 0 100%; animation: mapOptsIn .16s ease-out; }
+    #filterCard .moHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    #filterCard .moHead b { font-size: 17px; }
+    #filterCard .moClose { width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--field); color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+    #filterCard h5 { margin: 6px 2px 5px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    #filterCard .fGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    #filterCard .fGrid button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 5px; min-height: 60px;
+      border: 2px solid var(--line); border-radius: 12px; background: var(--field); color: var(--text); font: inherit; font-size: 11.5px; font-weight: 700; line-height: 1.12; text-align: center; cursor: pointer; }
+    #filterCard .fGrid button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+    #filterCard .fGrid button.on::after { content: '✓'; position: absolute; top: 3px; right: 5px; font-size: 12px; font-weight: 800; color: var(--accent); }
+    #filterCard .fGrid button:not(.on) .badge { opacity: .55; filter: saturate(.6); }
+    #filterCard .badge { width: 26px; height: 26px; }
+    #filterCard .badge .ic { width: 15px; height: 15px; }
+    #filterCard .fFoot { display: flex; gap: 8px; margin-top: 10px; }
+    #filterCard .fFoot button { flex: 1; height: 40px; border: 0; border-radius: 10px; background: var(--field); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    #filterCard .fFoot button.go { background: var(--accent); color: var(--accent-ink); }
+    #filterCard .fNote { margin: 8px 2px 0; font-size: 12px; color: var(--muted); line-height: 1.3; }
+    .badge.mark { font-weight: 800; letter-spacing: -.3px; }
+    .badge.pin.mark { font-size: 12px; }
+    .badge.row.mark, #filterCard .badge.mark { font-size: 11px; }
+    #filterBtn { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px;
+      background: var(--field); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
+    #filterBtn span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 600; }
+    #filterBtn .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
     #mapOpts { position: fixed; z-index: 2000; width: 264px; max-width: calc(100vw - 80px); background: var(--card); color: var(--text);
       border-radius: 16px; box-shadow: var(--shadow); padding: 14px; transform-origin: 0 100%; animation: mapOptsIn .16s ease-out; }
     @keyframes mapOptsIn { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
@@ -145,7 +200,7 @@
     #summary { padding: 12px 16px 10px; }
 
     /* The dock: five icons along the bottom of the screen */
-    #dock { position: absolute; z-index: 1150; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+    #dock { position: absolute; z-index: 1150; left: 0; right: 0; bottom: 0; height: var(--dock-h); box-sizing: border-box; display: grid;   /* exactly as tall as the space kept for it, so nothing peeks through above it */ grid-template-columns: repeat(3, 1fr);
             background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -4px 18px rgba(15, 23, 42, .16);
             padding-bottom: env(safe-area-inset-bottom); }
     /* The arrival bar (sits just above the dock, shows once a route exists) */
@@ -254,7 +309,6 @@
     /* The tools at the top of the Stops tab: search box and "show on map" buttons */
     #stopTools { position: sticky; top: 0; z-index: 2; background: var(--card); padding: 10px 12px 8px; border-bottom: 1px solid var(--line); }
     #stopSearch { width: 100%; height: 42px; border: 1px solid var(--line); background: var(--field); border-radius: 12px; padding: 0 12px; font-size: 16px; }
-    #chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 4px; -webkit-overflow-scrolling: touch; }
     .chip { flex: none; white-space: nowrap; border: 1px solid var(--line); background: var(--field); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; }
     .chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     #stops .stop.selected { box-shadow: inset 4px 0 0 var(--accent); }
@@ -393,7 +447,7 @@
       #map { position: relative; grid-column: 2; grid-row: 1 / span 4; }
       #search { position: relative; inset: auto; grid-column: 1; grid-row: 1; margin: 12px; }
       #sheet { position: relative; inset: auto; grid-column: 1; grid-row: 2; margin: 0 12px 10px; max-height: 40vh; }
-      #dock { position: relative; inset: auto; grid-column: 1; grid-row: 3; box-shadow: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+      #dock { position: relative; inset: auto; height: auto; grid-column: 1; grid-row: 3; box-shadow: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
       #page { display: flex !important; position: relative; inset: auto; grid-column: 1; grid-row: 4; min-height: 0; padding-top: 0; background: var(--card); }
       #pageHead { display: none; }
       #search.compact #brandRow { display: flex; }
@@ -413,6 +467,7 @@
        color of the text around them, so they work in light and dark mode. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
       <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11v9H2z"/><path d="M13 9h4.5l3.5 3.5V15h-8z"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/></symbol>
       <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h13"/><path d="M7 8h5"/><path d="M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/></symbol>
       <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="4" r="2"/><path d="M8 18h5.5a3.5 3.5 0 0 0 0-7h-3a3.5 3.5 0 0 1 0-7H16"/></symbol>
@@ -489,7 +544,7 @@
 
     <!-- The dock: five icons along the bottom. Tap one to open its full-page menu. -->
     <nav id="dock">
-      <button id="tabStops"><span class="ico"><svg class="ic"><use href="#i-fuel"/></svg></span><span class="lbl">Stops</span></button>
+      <button id="tabStops" style="display:none"><span class="ico"><svg class="ic"><use href="#i-fuel"/></svg></span><span class="lbl">Stops</span></button>
       <button id="tabRoute"><span class="ico"><svg class="ic"><use href="#i-route"/></svg></span><span class="lbl">Route</span></button>
       <button id="tabSaved"><span class="ico"><svg class="ic"><use href="#i-star"/></svg></span><span class="lbl">Saved</span></button>
       <button id="tabTruck"><span class="ico"><svg class="ic"><use href="#i-gear"/></svg></span><span class="lbl">Settings</span></button>
@@ -531,14 +586,7 @@
         <div id="stops">
           <div id="stopTools">
             <input id="stopSearch" type="search" placeholder="Search stops by name (for example Pilot)" autocomplete="off">
-            <div id="chips">
-              <button class="chip" data-kind="truck"><svg class="ic"><use href="#i-truck"/></svg>Truck stops</button>
-              <button class="chip" data-kind="rest"><svg class="ic"><use href="#i-rest"/></svg>Rest areas</button>
-              <button class="chip" data-kind="parking"><svg class="ic"><use href="#i-parking"/></svg>Truck parking</button>
-              <button class="chip" data-kind="scale"><svg class="ic"><use href="#i-scale"/></svg>Weigh stations</button>
-              <button class="chip" data-kind="bridge"><svg class="ic"><use href="#i-bridge"/></svg>Clearances</button>
-              <button class="chip" id="chipClear">✕ Clear map</button>
-            </div>
+            <button id="filterBtn" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>Filters <span id="filterSummary">all stops</span></button>
             <div id="stopSort"><label>Sort <select id="sortBox"><option value="mile">By kind, along the route</option><option value="price">Cheapest diesel first</option></select></label></div>
           </div>
           <div id="stopList"><div class="stop tip"><small>Stops along your route will appear here.</small></div></div>
@@ -576,7 +624,8 @@
             <button class="setItem" data-sub="setTruck"><svg class="ic"><use href="#i-truck"/></svg><span><b>My truck</b><small id="sumTruck"></small></span><i>›</i></button>
             <button class="setItem" data-sub="setRoute"><svg class="ic"><use href="#i-route"/></svg><span><b>Route options</b><small id="sumRoute"></small></span><i>›</i></button>
             <button class="setItem" data-sub="setApp"><svg class="ic"><use href="#i-contrast"/></svg><span><b>App settings</b><small id="sumApp"></small></span><i>›</i></button>
-            <button class="setItem" data-sub="setAbout"><svg class="ic"><use href="#i-pin"/></svg><span><b>About</b><small>Data sources and the fine print</small></span><i>›</i></button>
+            <button class="setItem" data-sub="setFeedback"><svg class="ic"><use href="#i-chat"/></svg><span><b>Send feedback</b><small>Report a problem or share an idea</small></span><i>›</i></button>
+            <button class="setItem" data-sub="setAbout"><svg class="ic"><use href="#i-pin"/></svg><span><b>About</b><small>Safety, privacy and data sources</small></span><i>›</i></button>
           </div>
 
           <section class="setSub" id="setTruck" hidden>
@@ -623,9 +672,26 @@
             <label class="check setRow"><span>Turn the map to face where you are heading</span><input type="checkbox" id="headingUpBox"></label>
           </section>
 
+          <section class="setSub" id="setFeedback" hidden>
+            <button class="subBack">‹ Settings</button>
+            <h3>Send feedback</h3>
+            <p class="hint">Found a problem, or have an idea? Tell us here. It goes straight to the developer.</p>
+            <div class="setRow"><span>This is</span>
+              <span class="seg" id="fbKind"><button type="button" data-fb="problem" class="on">A problem</button><button type="button" data-fb="idea">An idea</button><button type="button" data-fb="other">Other</button></span></div>
+            <label class="fbLabel" for="fbText">What happened? (where, what you expected)</label>
+            <textarea id="fbText" maxlength="2000" placeholder="For example: near exit 52 on I-40 it told me to turn left, but the road was closed to trucks."></textarea>
+            <label class="fbLabel" for="fbContact">How can we reach you? (optional)</label>
+            <input id="fbContact" type="text" maxlength="120" autocomplete="off" placeholder="TikTok name, email or phone">
+            <button id="fbSend" type="button">Send</button>
+            <div id="fbStatus" role="status"></div>
+            <p class="hint">Sent with your message: the app version and your phone type (iPhone or Android). Your location is not sent.
+              <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
+          </section>
+
           <section class="setSub" id="setAbout" hidden>
             <button class="subBack">‹ Settings</button>
             <h3>About</h3>
+            <div class="aboutBtns"><button type="button" id="showSafety">Safety notice</button><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></div>
             <p class="hint">Stops and restrictions come from community and commercial map data and may be incomplete.
               The hours plan is a planning aid, not a legal log: use your ELD and obey posted signs.</p>
             <p class="hint">Map © OpenFreeMap, OpenMapTiles, OpenStreetMap contributors. Satellite imagery © Esri.
@@ -962,6 +1028,18 @@
       return bar;
     };
     mapOptsControl.addTo(map);
+    const filterControl = L.control({ position: 'bottomleft' });
+    filterControl.onAdd = () => {
+      const bar = L.DomUtil.create('div', 'leaflet-bar voiceTile');
+      const button = L.DomUtil.create('a', '', bar);
+      button.id = 'filterTile'; button.href = '#'; button.setAttribute('role', 'button');
+      button.title = 'Filters: choose which stops show on the map'; button.setAttribute('aria-label', button.title);
+      button.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg><span class="fCount" hidden></span>';
+      L.DomEvent.disableClickPropagation(bar);
+      L.DomEvent.on(button, 'click', (event) => { L.DomEvent.preventDefault(event); if (document.getElementById('filterCard')) closeFilters(); else openFilters(); });
+      return bar;
+    };
+    filterControl.addTo(map);
     const MAP_OPTS_HTML =
       '<div class="moHead"><b>Map view</b><button class="moClose" type="button" aria-label="Close">✕</button></div>' +
       '<div class="moPick">' +
@@ -981,6 +1059,7 @@
     }
     function openMapOpts() {
       if (document.getElementById('mapOpts')) return;
+      if (document.getElementById('filterCard')) closeFilters();
       const shade = document.createElement('div'); shade.id = 'mapOptsShade';
       const box = document.createElement('div'); box.id = 'mapOpts'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Map view');
       box.innerHTML = MAP_OPTS_HTML;
@@ -1536,7 +1615,47 @@
     //   - you switch on its kind with the buttons above the list (Fuel, Truck stops, ...), or
     //   - it matches the words you typed in the search box.
     // (A clearance too low for your truck always shows, because that's a safety warning.)
-    const visibleKinds = new Set();      // kinds switched on with the buttons
+    // The Filters card: the big truck-stop chains (and a few regional ones) each have their own switch; everything else is by kind.
+    // A chain is found by its name first (most exact), then by its brand. Flying J is checked before Pilot because
+    // Flying J stations often carry the brand "Pilot Flying J".
+    const STOP_FILTERS = [
+      { key: 'loves', label: "Love's", re: /\blove'?s\b/i, color: '#f5b400', ink: '#1a1a1a', mark: 'L' },
+      { key: 'flyingj', label: 'Flying J', re: /flying ?j\b/i, color: '#1e3a8a', mark: 'FJ' },
+      { key: 'pilot', label: 'Pilot', re: /\bpilot\b/i, color: '#dc2626', mark: 'P' },
+      { key: 'ta', label: 'TA', re: /^ta\b|\bta (travel|truck|express|petro)|travel ?centers? of america/i, color: '#0f766e', mark: 'TA' },
+      { key: 'petro', label: 'Petro', re: /\bpetro\b(?![- ]?(canada|mart))/i, color: '#7c3aed', mark: 'Pe' },
+      { key: 'kwik', label: 'Kwik Trip / Kwik Star', re: /kwik ?(trip|star)/i, color: '#db2777', mark: 'KT' },
+      { key: 'ranger', label: 'Road Ranger', re: /road ?ranger/i, color: '#ea580c', mark: 'RR' },
+      { key: 'truck', label: 'Other truck stops', kind: 'truck' },
+      { key: 'fuel', label: 'Gas stations', kind: 'fuel' },
+      { key: 'rest', label: 'Rest areas', kind: 'rest' },
+      { key: 'parking', label: 'Truck parking', kind: 'parking' },
+      { key: 'scale', label: 'Weigh stations', kind: 'scale' },
+      { key: 'bridge', label: 'Low clearances', kind: 'bridge' }
+    ];
+    const FILTER_BY_KEY = Object.fromEntries(STOP_FILTERS.map(x => [x.key, x]));
+    function filterOf(stop) {
+      if (stop.filter) return stop.filter;
+      let key = stop.kind;
+      if (stop.kind === 'truck' || stop.kind === 'fuel') {
+        const chains = STOP_FILTERS.filter(x => x.re);
+        const hit = chains.find(x => x.re.test(stop.name || '')) || chains.find(x => x.re.test((stop.tags && stop.tags.brand) || ''));
+        if (hit) key = hit.key;
+      }
+      stop.filter = key;
+      return key;
+    }
+    const visibleFilters = new Set();    // the switches turned on in the Filters card (remembered on this phone)
+    try { for (const k of JSON.parse(localStorage.getItem('stopFilters') || '[]')) if (FILTER_BY_KEY[k]) visibleFilters.add(k); } catch (e) { }
+    function saveFilters() { try { localStorage.setItem('stopFilters', JSON.stringify([...visibleFilters])); } catch (e) { } }
+    const filterOn = (s) => visibleFilters.has(filterOf(s));
+    // The round icon for a stop: a chain gets its own colored letters, everything else the icon for its kind.
+    function stopBadgeHtml(stop, size, danger) {
+      if (danger) return badgeHtml('danger', size);
+      const brand = FILTER_BY_KEY[filterOf(stop)];
+      if (!brand || !brand.re) return badgeHtml(stop.kind, size);
+      return '<span class="badge ' + size + ' mark" style="background:' + brand.color + ';color:' + (brand.ink || '#fff') + '">' + brand.mark + '</span>';
+    }
     const selectedKeys = new Set();      // stops you tapped
     const markerByKey = {};              // the map pin for each stop (only some are actually on the map)
     let stopQuery = '';                  // the words typed in the search box
@@ -1550,7 +1669,7 @@
         selectedKeys.delete(s.key);
         if (row) row.classList.remove('selected');
         const tooLow = s.kind === 'bridge' && s.clearance < Number(document.getElementById('heightBox').value) * FEET_TO_METERS;
-        const stillWanted = tooLow || visibleKinds.has(s.kind) || (stopQuery && stopMatches(s));
+        const stillWanted = tooLow || filterOn(s) || (stopQuery && stopMatches(s));
         if (pin && !stillWanted) stopMarkers.removeLayer(pin);
       } else {
         selectedKeys.add(s.key);
@@ -1590,8 +1709,8 @@
     const GROUP_ORDER = ['truck', 'rest', 'parking', 'scale', 'bridge', 'fuel'];
     const GROUP_NAMES = { truck: 'Truck stops', rest: 'Rest areas', parking: 'Truck parking', scale: 'Weigh stations', bridge: 'Low clearances', fuel: 'Regular gas stations (most too small for a truck)' };
     const groupOpenChoice = {};       // what you chose for each group (open or closed), if you tapped its header
-    function groupIsOpen(kind, count) {
-      if (visibleKinds.has(kind)) return true;                     // switched on with its button: always open
+    function groupIsOpen(kind, count, members) {
+      if (members && members.some(filterOn)) return true;         // switched on in the Filters card: always open
       if (kind in groupOpenChoice) return groupOpenChoice[kind];
       return kind !== 'fuel';                                      // car gas stations start folded; truck stops (with truck fuel) come first
     }
@@ -1712,21 +1831,75 @@
       }
     }
     // The "Show on map" buttons
-    document.querySelectorAll('#chips .chip[data-kind]').forEach(chip => {
-      chip.onclick = () => {
-        const kind = chip.dataset.kind;
-        // Stays in the Stops menu: the list narrows to the kinds switched on, and their pins go on the map.
-        if (visibleKinds.has(kind)) { visibleKinds.delete(kind); chip.classList.remove('on'); }
-        else { visibleKinds.add(kind); chip.classList.add('on'); }
-        refreshStops();
+    // ----- The Filters card (opened from the Filters button on the map, or the Filters line in the Stops list) -----
+    function filterSummaryText() {
+      if (!visibleFilters.size) return 'none on';
+      const names = STOP_FILTERS.filter(x => visibleFilters.has(x.key)).map(x => x.label);
+      return names.length > 3 ? names.slice(0, 3).join(', ') + ' +' + (names.length - 3) : names.join(', ');
+    }
+    function syncFilterUI() {
+      const tile = document.getElementById('filterTile');
+      if (tile) { const n = tile.querySelector('.fCount'); n.textContent = visibleFilters.size; n.hidden = !visibleFilters.size; }
+      document.getElementById('filterSummary').textContent = filterSummaryText();
+      const card = document.getElementById('filterCard');
+      if (card) card.querySelectorAll('[data-f]').forEach(b => { const on = visibleFilters.has(b.dataset.f); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    }
+    function filterTileHtml(x) {
+      const badge = x.re ? '<span class="badge row mark" style="margin:0;background:' + x.color + ';color:' + (x.ink || '#fff') + '">' + x.mark + '</span>'
+                         : badgeHtml(x.kind, 'row').replace('class="badge row', 'style="margin:0" class="badge row');
+      return '<button type="button" data-f="' + x.key + '">' + badge + '<span>' + x.label + '</span></button>';
+    }
+    function openFilters() {
+      if (document.getElementById('filterCard')) return;
+      if (document.getElementById('mapOpts')) closeMapOpts();
+      const shade = document.createElement('div'); shade.id = 'filterShade';
+      const box = document.createElement('div'); box.id = 'filterCard'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Stop filters');
+      box.innerHTML = '<div class="moHead"><b>Show on the map</b><button class="moClose" type="button" aria-label="Close">✕</button></div>' +
+        '<h5>Truck stops</h5><div class="fGrid">' + STOP_FILTERS.slice(0, 8).map(filterTileHtml).join('') + '</div>' +
+        '<h5>Along the road</h5><div class="fGrid">' + STOP_FILTERS.slice(8).map(filterTileHtml).join('') + '</div>' +
+        '<p class="fNote"></p>' +
+        '<div class="fFoot"><button type="button" class="fClear">Clear all</button><button type="button" class="go fList">See the list ›</button></div>';
+      if (currentRoute) box.querySelector('.fNote').remove(); else box.querySelector('.fNote').textContent = 'Find a route, then pins show for these stops along it.';
+      document.body.append(shade, box);
+      const tile = document.getElementById('filterTile');
+      if (tile) tile.classList.add('on');
+      const r = tile ? tile.getBoundingClientRect() : null;
+      if (r && r.width && document.body.dataset.page !== 'open') {       // pops out beside the button
+        box.style.left = Math.round(r.right + 10) + 'px';
+        box.style.bottom = Math.max(8, Math.round(window.innerHeight - r.bottom)) + 'px';
+        const top = window.innerHeight - parseFloat(box.style.bottom) - box.offsetHeight;      // (measured without the pop-in animation)
+        if (top < 8) box.style.bottom = Math.max(8, parseFloat(box.style.bottom) + top - 8) + 'px';
+      } else {                                                           // opened from the Stops list: in the middle
+        box.style.left = Math.max(8, Math.round((window.innerWidth - box.offsetWidth) / 2)) + 'px';
+        box.style.top = Math.max(8, Math.round((window.innerHeight - box.offsetHeight) / 2)) + 'px';
+      }
+      shade.onclick = closeFilters;
+      box.querySelector('.moClose').onclick = closeFilters;
+      box.querySelectorAll('[data-f]').forEach(b => {
+        b.onclick = () => {
+          const k = b.dataset.f;
+          if (visibleFilters.has(k)) visibleFilters.delete(k); else visibleFilters.add(k);
+          saveFilters(); syncFilterUI(); refreshStops();
+        };
+      });
+      box.querySelector('.fClear').onclick = () => {
+        visibleFilters.clear(); selectedKeys.clear(); stopQuery = '';
+        document.getElementById('stopSearch').value = '';
+        saveFilters(); syncFilterUI(); refreshStops();
       };
-    });
-    document.getElementById('chipClear').onclick = () => {
-      visibleKinds.clear(); selectedKeys.clear(); stopQuery = '';
-      document.getElementById('stopSearch').value = '';
-      document.querySelectorAll('#chips .chip.on').forEach(chip => chip.classList.remove('on'));
-      refreshStops();
-    };
+      box.querySelector('.fList').onclick = () => { closeFilters(); if (!(isPhone() && document.body.dataset.page === 'open' && currentPage === 'stops')) showTab('stops'); };
+      syncFilterUI();
+      if (isPhone() && !hist.filt) { histPush('filt'); hist.filt = true; }        // phone Back closes the card
+    }
+    function closeFiltersUI() {
+      const box = document.getElementById('filterCard'); if (!box) return;
+      const tile = document.getElementById('filterTile'); if (tile) tile.classList.remove('on');
+      box.remove(); const shade = document.getElementById('filterShade'); if (shade) shade.remove();
+    }
+    function closeFilters() { if (hist.filt) { hist.filt = false; histBack(); } closeFiltersUI(); }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('filterCard')) closeFilters(); });
+    document.getElementById('filterBtn').onclick = openFilters;
+    syncFilterUI();
     {
       let typing = null;
       document.getElementById('stopSearch').addEventListener('input', (event) => {
@@ -1889,7 +2062,7 @@
       if (stops.length === 0) { box.innerHTML = (isFinal ? '<div class="stop"><small>No stops found near this route.</small></div>' : progress) + note; return; }
       const truckFriendly = stops.filter(x => x.kind === 'truck' || x.kind === 'rest' || x.kind === 'parking').length;
       box.innerHTML = (isFinal && !truckFriendly ? '<div class="stop tip"><small>No truck stops, rest areas or truck parking found along this route. Plan fuel and breaks before you leave.</small></div>' : '') + progress + note +
-        (stopTipWanted() ? '<div class="stop tip"><small>Tap a stop to see it on the map, where you can add it to your route, save it, or enter its diesel price. The buttons above show only that kind.</small></div>' : '');
+        (stopTipWanted() ? '<div class="stop tip"><small>Tap a stop to see it on the map, where you can add it to your route, save it, or enter its diesel price. Tap Filters to choose which stops show on the map.</small></div>' : '');
 
       // Which stop has the lowest diesel price that someone has reported?
       const cheapestKey = cheapestStopKey(stops);
@@ -1903,22 +2076,22 @@
       for (const s of stops) {
         const lowForYou = s.kind === 'bridge' && s.clearance < truckHeightM;
         const pin = L.marker([s.lat, s.lon], {
-          icon: L.divIcon({ className: '', html: badgeHtml(lowForYou ? 'danger' : s.kind, 'pin'), iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -14] })
+          icon: L.divIcon({ className: '', html: stopBadgeHtml(s, 'pin', lowForYou), iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -14] })
         }).bindPopup(() => stopPopup(s), { minWidth: 210 });
         markerByKey[s.key] = pin;
-        if (ahead(s) && (lowForYou || selectedKeys.has(s.key) || visibleKinds.has(s.kind) || (stopQuery && stopMatches(s)))) pin.addTo(stopMarkers);
+        if (ahead(s) && (lowForYou || selectedKeys.has(s.key) || filterOn(s) || (stopQuery && stopMatches(s)))) pin.addTo(stopMarkers);
       }
 
       // 2) The list: everything found, narrowed by your search words if you typed any.
       // With kind buttons switched on (Fuel, Truck stops...), only those kinds are listed.
-      const listed = shown.filter(s => ahead(s) && stopMatches(s) && (visibleKinds.size === 0 || visibleKinds.has(s.kind)));
+      const listed = shown.filter(s => ahead(s) && stopMatches(s) && (visibleFilters.size === 0 || filterOn(s)));
       if (youAreAt != null) box.insertAdjacentHTML('beforeend', '<div class="stop tip"><small>Driving: showing stops ahead of you on your route.</small></div>');
       if (!listed.length) {
         const none = document.createElement('div');
         none.className = 'stop';
         none.innerHTML = '<small></small>';
         none.querySelector('small').textContent = stopQuery ? 'No stops match "' + stopQuery + '".'
-          : 'None of these found along this route: ' + [...visibleKinds].map(k => NAMES[k].toLowerCase()).join(', ') + '.';
+          : 'None of these found along this route: ' + STOP_FILTERS.filter(x => visibleFilters.has(x.key)).map(x => x.label).join(', ') + '. Tap Filters to change.';
         box.appendChild(none);
       }
       const makeRow = (s) => {
@@ -1926,7 +2099,7 @@
         const row = document.createElement('div');
         row.className = 'stop';
         row.textContent = s.name + (isFavorite(s.key) ? '  ★' : '');
-        row.prepend(badgeElement(tooLowForYou ? 'danger' : s.kind, 'row'));   // the colored round icon at the left
+        { const h = document.createElement('span'); h.innerHTML = stopBadgeHtml(s, 'row', tooLowForYou); row.prepend(h.firstChild); }   // the colored round icon at the left
         const detail = document.createElement('small');
         detail.textContent = (s.place ? s.place + ' · ' : '') + (s.exit ? 'Exit ' + s.exit + ' · ' : '') +
                             s.away.toFixed(1) + ' mi off route' + priceText(s, cheapestKey) +
@@ -1944,9 +2117,9 @@
         for (const s of listed) box.appendChild(makeRow(s));          // "cheapest diesel first": one plain list
       } else {
         for (const kind of GROUP_ORDER) {
-          const members = listed.filter(s => s.kind === kind);
+          const members = listed.filter(s => (FILTER_BY_KEY[filterOf(s)].re ? 'truck' : s.kind) === kind);    // the chains in the Filters card count as truck stops
           if (!members.length) continue;
-          const open = groupIsOpen(kind, members.length);
+          const open = groupIsOpen(kind, members.length, members);
           const head = document.createElement('div');
           head.className = 'stopGroup';
           head.innerHTML = '<span></span><small></small>';
@@ -2128,8 +2301,7 @@
     document.getElementById('mpgBox').addEventListener('change', updateFuelLine);
     document.getElementById('warnLine').addEventListener('click', () => {
       if (!document.getElementById('warnLine').classList.contains('tap')) return;
-      visibleKinds.clear(); visibleKinds.add('bridge');
-      document.querySelectorAll('#chips .chip[data-kind]').forEach(c => c.classList.toggle('on', c.dataset.kind === 'bridge'));
+      visibleFilters.add('bridge'); saveFilters(); syncFilterUI();
       refreshStops();
       showTab('stops');
     });
@@ -2233,12 +2405,13 @@
     // ----- The phone's Back button -----
     // A menu that opens full-page adds one entry to the browser's history, so the Back button closes the menu instead of
     // leaving the app. While you are driving, one extra "guard" entry makes Back ask you to use the stop button instead of quitting.
-    const hist = { menu: false, sub: false, guard: false, opts: false, skip: 0 };
+    const hist = { menu: false, sub: false, guard: false, opts: false, filt: false, skip: 0 };
     function histPush(tag) { try { history.pushState({ tr: tag }, ''); } catch (e) { } }
     function histBack(steps = 1) { hist.skip++; try { history.go(-steps); } catch (e) { hist.skip--; } }      // our own Back: its popstate is ignored
     window.addEventListener('popstate', () => {
       if (hist.skip > 0) { hist.skip--; return; }
       if (hist.opts) { hist.opts = false; closeMapOptsUI(); return; }                          // Back closes the Map view card
+      if (hist.filt) { hist.filt = false; closeFiltersUI(); return; }                          // Back closes the Filters card
       if (hist.sub) { hist.sub = false; closeSetSubUI(); return; }                            // Back leaves a Settings page for the Settings list
       if (hist.menu) { hist.menu = false; closePageUI(); return; }                           // Back closes the open menu
       if (hist.guard && nav.active) { histPush('guard'); navNote('Tap the red button to stop navigating'); return; }    // driving: don't quit by accident
@@ -2281,6 +2454,59 @@
     }
     function closeSetSub() { if (hist.sub) { hist.sub = false; histBack(); } closeSetSubUI(); }
     document.querySelectorAll('.setItem').forEach(b => { b.onclick = () => openSetSub(b.dataset.sub); });
+
+    // ----- The safety notice: shown the first time the app opens (and again from Settings > About) -----
+    const SAFETY_VERSION = '1';            // raise this to show the notice to everyone again after changing it
+    function showSafetyNotice() {
+      if (document.getElementById('safetyShade')) return;
+      const shade = document.createElement('div'); shade.id = 'safetyShade';
+      shade.innerHTML = '<div id="safetyBox" role="dialog" aria-modal="true" aria-labelledby="safetyTitle">' +
+        '<h2 id="safetyTitle">Before you drive</h2><p class="sbSub">TruckRoute is a test version. Please read this once.</p><ul>' +
+        '<li><b>⚠</b><span>Routes, low clearances and truck restrictions can be <strong>wrong or missing</strong>.</span></li>' +
+        '<li><b>🚧</b><span>Always follow <strong>posted road signs</strong>, height and weight limits, and your company\'s rules, even when the app says otherwise.</span></li>' +
+        '<li><b>📵</b><span>Set your route <strong>before you drive</strong>. Don\'t handle your phone while moving.</span></li>' +
+        '<li><b>⏱</b><span>The hours plan is a planning aid. <strong>Your ELD is the legal record.</strong></span></li>' +
+        '</ul><p class="sbPriv">No account, no ads, and your trips are not sold. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>' +
+        '<button type="button" class="sbOk">I understand</button></div>';
+      document.body.appendChild(shade);
+      shade.querySelector('.sbOk').onclick = () => {
+        try { localStorage.setItem('safetyOk', SAFETY_VERSION); } catch (e) { }
+        shade.remove();
+      };
+      shade.querySelector('.sbOk').focus();
+    }
+    document.getElementById('showSafety').onclick = showSafetyNotice;
+    { let seen = null; try { seen = localStorage.getItem('safetyOk'); } catch (e) { } if (seen !== SAFETY_VERSION) showSafetyNotice(); }
+
+    // ----- Send feedback: goes to the TruckRoute server, where only the owner can read it -----
+    {
+      let kind = 'problem';
+      const kindButtons = document.querySelectorAll('#fbKind [data-fb]');
+      kindButtons.forEach(b => { b.onclick = () => { kind = b.dataset.fb; kindButtons.forEach(x => x.classList.toggle('on', x === b)); }; });
+      const status = (text, cls) => { const el = document.getElementById('fbStatus'); el.textContent = text; el.className = cls || ''; };
+      const phoneType = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iPhone'
+                            : /android/i.test(navigator.userAgent) ? 'Android' : 'Computer';
+      document.getElementById('fbSend').onclick = async () => {
+        const text = document.getElementById('fbText').value.trim();
+        if (text.length < 3) { status('Please type a few words first.', 'bad'); document.getElementById('fbText').focus(); return; }
+        const button = document.getElementById('fbSend');
+        button.disabled = true; status('Sending...');
+        try {
+          const response = await fetch(serverUrl() + '/api/feedback', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Device-Id': deviceId() },
+            body: JSON.stringify({ kind, text, contact: document.getElementById('fbContact').value.trim(), version: APP_VERSION, phone: phoneType() }),
+            signal: AbortSignal.timeout(15000)
+          });
+          if (response.status === 429) throw new Error('busy');
+          if (!response.ok) throw new Error('status ' + response.status);
+          document.getElementById('fbText').value = '';
+          status('✔ Thank you! Your message was sent.', 'ok');
+        } catch (e) {
+          status(e.message === 'busy' ? 'You have sent a lot of messages today. Please try again tomorrow.'
+                                      : 'Could not send right now. Check your signal and try again. Your message is still here.', 'bad');
+        } finally { button.disabled = false; }
+      };
+    }
     document.querySelectorAll('.subBack').forEach(b => { b.onclick = closeSetSub; });
     // The one-line summaries under each Settings line, e.g. "13.5 ft · 80,000 lbs · 70 ft"
     function refreshSettingsSummary() {
@@ -2319,7 +2545,7 @@
       try { localStorage.setItem('mapRotate', event.target.checked ? 'heading' : 'north'); } catch (e) { }
       syncRecenterTile();
     });
-    const APP_VERSION = 'v38';
+    const APP_VERSION = 'v39';
     document.getElementById('appVersion').textContent = 'TruckRoute ' + APP_VERSION;
 
     // ----- Saved: places you use often (the other two parts, favorites and trips, draw themselves) -----
