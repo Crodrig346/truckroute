@@ -136,7 +136,12 @@
     body { --dock-h: calc(60px + env(safe-area-inset-bottom)); --sheet-h: var(--dock-h); }
     #sheet { position: absolute; z-index: 1100; left: 10px; right: 10px; bottom: calc(var(--dock-h) + var(--eta-h, 0px) + 10px); background: var(--card);
              border-radius: 18px; box-shadow: var(--shadow); max-height: 38vh; overflow-y: auto; }
-    #sheet:not(:has(#message:not(:empty), #routeOptions.show, #fuelLine:not(:empty), #warnLine:not(:empty))) { display: none; }
+    #sheet:not(:has(#message:not(:empty), #routeOptions.show, #viaLine:not(:empty), #fuelLine:not(:empty), #warnLine:not(:empty))) { display: none; }
+    #viaLine:empty { display: none; }
+    #viaLine { margin-top: 6px; font-size: 13px; }
+    #viaLine .via { display: inline-flex; align-items: center; gap: 6px; margin: 4px 6px 0 0; padding: 4px 4px 4px 10px; border-radius: 999px;
+      background: var(--field); border: 1px solid var(--line); font-weight: 600; }
+    #viaLine .via button { width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--card); color: var(--muted); cursor: pointer; font-size: 13px; }
     #summary { padding: 12px 16px 10px; }
 
     /* The dock: five icons along the bottom of the screen */
@@ -476,6 +481,7 @@
       <div id="summary">
         <div id="message"></div>
         <div id="routeOptions"></div>
+        <div id="viaLine"></div>
         <div id="fuelLine"></div>
         <div id="warnLine"></div>
       </div>
@@ -1209,7 +1215,9 @@
         // "radius" says how far (in meters) the service may look for the nearest road. A town center might not
         // be on any road, so it gets 500 m. An exact address or dropped pin only gets 100-150 m, so you
         // don't get snapped onto a different road than the one you meant.
-        locations: [ { lat: start.lat, lon: start.lon, radius: start.radius || 500 }, end.access ? { lat: end.access.lat, lon: end.access.lon, radius: 50 } : { lat: end.lat, lon: end.lon, radius: end.radius || 500 } ],
+        locations: [ { lat: start.lat, lon: start.lon, radius: start.radius || 500 },
+          ...routeVias().map(v => ({ lat: (v.access || v).lat, lon: (v.access || v).lon, radius: 50, type: 'break' })),
+          end.access ? { lat: end.access.lat, lon: end.access.lon, radius: 50 } : { lat: end.lat, lon: end.lon, radius: end.radius || 500 } ],
         costing: 'truck',
         costing_options: { truck: costing },
         directions_options: { units: 'miles' },
@@ -1225,6 +1233,7 @@
         }
         throw new Error('No truck route found. The routing service said: ' + (data.error || 'unknown reason') + '. Try adding the state to each place, e.g. "Dallas, TX".');
       }
+      joinLegs(data.trip);
       return data;
     }
 
@@ -1298,7 +1307,7 @@
         const twin = choices.find(c => Math.abs(c.miles - summary.length) < Math.max(0.3, summary.length * 0.003) &&
                                        Math.abs(c.seconds - summary.time) < Math.max(60, summary.time * 0.01));
         if (twin) { twin.origin.push(...item.origin); twin.sources.add(item.source); continue; }      // the same route found twice: keep one, merge the labels
-        const path = item.path || decodeShape(item.trip.legs[0].shape);    // HERE routes arrive already decoded
+        const path = item.path || item.trip.joinedPath || decodeShape(item.trip.legs[0].shape);    // HERE routes arrive already decoded
         choices.push({
           path, along: cumulativeMiles(path), maneuvers: item.trip.legs[0].maneuvers,
           miles: summary.length, seconds: summary.time, hasToll: !!summary.has_toll, hasFerry: !!summary.has_ferry,
@@ -1336,6 +1345,19 @@
     // ---------- Piece 3: decode the route's shape ----------
     // The service sends the route's path as a compressed string of letters to save space.
     // This function unpacks it into a list of map points. (You don't need to understand it - it's a standard recipe.)
+    // A route through stops on the way comes back from the free router in pieces ("legs"): join them into one.
+    function joinLegs(trip) {
+      if (!trip || !trip.legs || trip.legs.length < 2) return;
+      let path = [];
+      const maneuvers = [];
+      for (const leg of trip.legs) {
+        const pts = decodeShape(leg.shape), base = path.length ? path.length - 1 : 0;
+        path = path.length ? path.concat(pts.slice(1)) : pts;
+        for (const m of leg.maneuvers || []) maneuvers.push({ ...m, begin_shape_index: base + (m.begin_shape_index || 0) });
+      }
+      trip.legs = [{ maneuvers, shape: null }];
+      trip.joinedPath = path;
+    }
     function decodeShape(encoded) {
       let index = 0, lat = 0, lon = 0;
       const points = [];
@@ -1587,9 +1609,93 @@
       const add = (label, cls, fn) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = (e) => { e.stopPropagation(); fn(b); }; btns.appendChild(b); };
       if (stop.kind !== 'bridge') add(isFavorite(stop.key) ? '★ Saved' : '☆ Save', '', (b) => { toggleFavorite(stop); b.textContent = isFavorite(stop.key) ? '★ Saved' : '☆ Save'; refreshStops(); });
       if (stop.kind === 'fuel' || stop.kind === 'truck') add('$ Diesel price', '', () => { map.closePopup(); askPrice(stop); });
-      if (stop.kind !== 'bridge') add('Go here', 'go', () => { map.closePopup(); goToStop(stop); });
+      if (stop.kind !== 'bridge' && currentRoute && lastSearch && lastSearch.end) {
+        if (isVia(stop)) add('✓ On your route · Remove', '', () => { map.closePopup(); removeVia(stop.key); });
+        else add('➕ Add to route', 'go', () => { map.closePopup(); addVia(stop); });
+        add('Go here instead', '', () => { map.closePopup(); goToStop(stop); });
+      } else if (stop.kind !== 'bridge') add('Go here', 'go', () => { map.closePopup(); goToStop(stop); });
       box.appendChild(btns);
       return box;
+    }
+    // ----- Stops on the way ("via" points) -----
+    // Kept in lastSearch.vias, in the order you reach them: [{ key, name, lat, lon, access }]
+    function routeVias() { return (lastSearch && lastSearch.vias) || []; }
+    function isVia(stop) { return routeVias().some(v => v.key === stop.key); }
+    // Where along the current route a place is (miles from the start), to put the stops in driving order.
+    function mileOnRoute(lat, lon) {
+      if (!currentRoute) return 0;
+      const p = currentRoute.path; let best = Infinity, at = 0;
+      for (let i = 0; i < p.length; i += 2) { const d = Math.abs(p[i][0] - lat) + Math.abs(p[i][1] - lon); if (d < best) { best = d; at = i; } }
+      return currentRoute.along[at];
+    }
+    async function addVia(stop) {
+      if (!lastSearch || !lastSearch.end) return;
+      const via = { key: stop.key, name: stop.name, lat: stop.lat, lon: stop.lon, access: stop.access || null, mile: mileOnRoute(stop.lat, stop.lon) };
+      const vias = routeVias().filter(v => v.key !== stop.key).concat(via).sort((a, b) => a.mile - b.mile).slice(0, 5);   // at most 5
+      selectedKeys.add(stop.key);                                   // its pin stays on the map
+      await rerouteWithVias(vias, '➕ Adding ' + stop.name + ' to your route...', (extra) => '✔ ' + stop.name + ' added to your route' + extra);
+    }
+    async function removeVia(key) {
+      const gone = routeVias().find(v => v.key === key);
+      await rerouteWithVias(routeVias().filter(v => v.key !== key), '↻ Removing ' + (gone ? gone.name : 'the stop') + '...', () => '✔ ' + (gone ? gone.name : 'Stop') + ' removed from your route');
+    }
+    async function rerouteWithVias(vias, busy, doneText) {
+      const before = currentTrip ? currentTrip.hours * 3600 : null;
+      lastSearch = { ...lastSearch, vias };
+      const extraText = () => {
+        if (before == null || !currentTrip) return '';
+        const mins = Math.round((currentTrip.hours * 3600 - before) / 60);
+        return mins > 0 ? ' (+' + mins + ' min)' : '';
+      };
+      if (nav.active && nav.last) {                                  // driving: one quick route from where you are
+        navNote(busy);
+        try { await adoptRoute(await quickRoute(nav.last[0], nav.last[1])); rememberTrip(); navNote(doneText(extraText())); renderVias(); }
+        catch (e) { navNote('Could not change the route right now.'); }
+      } else {                                                       // planning: the route again, through the stops
+        say(busy);
+        try {
+          routeChoices = await buildRouteChoices(lastSearch.start, lastSearch.end, truckFromBoxes());
+          await chooseRoute(0, { skipStops: true });                 // the stops already found are kept (no new search)
+          refitStops(currentRoute.path, currentRoute.along);
+          say(doneText(extraText()));
+        } catch (e) { say('Sorry: ' + e.message); }
+      }
+    }
+    // The stops on the way, listed under the route with a ✕ to take each one off.
+    function renderVias() {
+      const line = document.getElementById('viaLine'); line.innerHTML = '';
+      const vias = routeVias(); if (!vias.length || !currentRoute) return;
+      line.appendChild(document.createTextNode('Stops on the way: '));
+      for (const v of vias) {
+        const chip = document.createElement('span'); chip.className = 'via';
+        chip.appendChild(document.createTextNode(v.name));
+        const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.title = 'Remove ' + v.name; x.setAttribute('aria-label', x.title);
+        x.onclick = () => removeVia(v.key);
+        chip.appendChild(x); line.appendChild(chip);
+      }
+    }
+    // Name each stop-on-the-way arrival ("Stop at Pilot Travel Center.") and remember where on the route each one is.
+    function labelVias(route) {
+      const vias = routeVias(); if (!route || !vias.length) return;
+      const steps = route.maneuvers, last = steps.length - 1; let k = 0;
+      for (let j = 0; j < last && k < vias.length; j++) {
+        if (/^(arrive|you have arrived|your destination|you will arrive)/i.test(String(steps[j].instruction || '').trim())) {
+          steps[j].instruction = steps[j].verbal_pre_transition_instruction = 'Stop at ' + vias[k].name + '.';
+          vias[k].pathIndex = steps[j].begin_shape_index; k++;
+        }
+      }
+      for (const v of vias) if (v.pathIndex == null) {                  // no arrival step for it: find its spot on the line
+        let best = Infinity; route.path.forEach((p, i) => { const d = Math.abs(p[0] - v.lat) + Math.abs(p[1] - v.lon); if (d < best) { best = d; v.pathIndex = i; } });
+      }
+    }
+    // While driving: a stop you have reached (or driven past) comes off the list, so a recalculation won't send you back.
+    function dropReachedVias(index, lat, lon) {
+      const vias = routeVias(); if (!vias.length) return;
+      const left = vias.filter(v => !(miles([lat, lon], [v.lat, v.lon]) < 0.15 || (v.pathIndex != null && index > v.pathIndex + 2)));
+      if (left.length === vias.length) return;
+      const reached = vias.filter(v => !left.includes(v)).map(v => v.name).join(', ');
+      lastSearch = { ...lastSearch, vias: left };
+      navNote('✔ Reached ' + reached); rememberTrip(); renderVias();
     }
     // Drive to a stop. While driving, the route is simply changed to end there (quick, from where you are).
     async function goToStop(stop) {
@@ -1597,7 +1703,7 @@
       knownPlaces[stop.name] = end;
       document.getElementById('endBox').value = stop.name;
       if (nav.active && nav.last && lastSearch) {
-        lastSearch = { ...lastSearch, endText: stop.name, end };
+        lastSearch = { ...lastSearch, endText: stop.name, end, vias: [] };
         navNote('↻ Going to ' + stop.name + '...');
         try { await adoptRoute(await quickRoute(nav.last[0], nav.last[1])); rememberTrip(); navNote('✔ Now driving to ' + stop.name); }
         catch (e) { navNote('Could not make a route to ' + stop.name + ' right now.'); }
@@ -1777,13 +1883,13 @@
       warn.textContent =
         tooLow ? '⚠ ' + tooLow + ' clearance' + (tooLow > 1 ? 's' : '') + ' LOWER than your truck near this route. Tap to see.'
         : tight ? '⚠ ' + tight + ' tight clearance' + (tight > 1 ? 's' : '') + ' near this route. Tap to see.'
-        : isFinal ? '✅ No low clearances found near your route' : '';
+        : '';                                                    // nothing low or tight: no message at all
       warn.classList.toggle('tap', !!(tooLow || tight));
 
       if (stops.length === 0) { box.innerHTML = (isFinal ? '<div class="stop"><small>No stops found near this route.</small></div>' : progress) + note; return; }
       const truckFriendly = stops.filter(x => x.kind === 'truck' || x.kind === 'rest' || x.kind === 'parking').length;
       box.innerHTML = (isFinal && !truckFriendly ? '<div class="stop tip"><small>No truck stops, rest areas or truck parking found along this route. Plan fuel and breaks before you leave.</small></div>' : '') + progress + note +
-        (stopTipWanted() ? '<div class="stop tip"><small>Tap a stop to see it on the map, where you can save it, enter its diesel price, or go there. The buttons above show only that kind.</small></div>' : '');
+        (stopTipWanted() ? '<div class="stop tip"><small>Tap a stop to see it on the map, where you can add it to your route, save it, or enter its diesel price. The buttons above show only that kind.</small></div>' : '');
 
       // Which stop has the lowest diesel price that someone has reported?
       const cheapestKey = cheapestStopKey(stops);
@@ -2213,7 +2319,7 @@
       try { localStorage.setItem('mapRotate', event.target.checked ? 'heading' : 'north'); } catch (e) { }
       syncRecenterTile();
     });
-    const APP_VERSION = 'v37';
+    const APP_VERSION = 'v38';
     document.getElementById('appVersion').textContent = 'TruckRoute ' + APP_VERSION;
 
     // ----- Saved: places you use often (the other two parts, favorites and trips, draw themselves) -----
@@ -2732,6 +2838,7 @@
       nav.offCount = 0;
       nav.index = index;
       trimTravelledRoute(index, lat, lon);                         // hide the road already driven
+      dropReachedVias(index, lat, lon);
       if (redrawStops && Date.now() - (nav.stopsAt || 0) > 30000 && Math.abs(along[index] - (nav.stopsMile ?? -9)) > 1) {
         nav.stopsAt = Date.now(); nav.stopsMile = along[index]; redrawStops();      // stops you have passed drop off the list
       }
@@ -3091,7 +3198,7 @@
     // and when the app is opened again it offers to carry on.
     function rememberTrip() {
       if (!lastSearch) return;
-      try { localStorage.setItem('tripInProgress', JSON.stringify({ endText: lastSearch.endText, end: lastSearch.end, t: Date.now() })); } catch (e) { }
+      try { localStorage.setItem('tripInProgress', JSON.stringify({ endText: lastSearch.endText, end: lastSearch.end, vias: routeVias(), t: Date.now() })); } catch (e) { }
     }
     function forgetTrip() { try { localStorage.removeItem('tripInProgress'); } catch (e) { } }
     // No question is asked: if you were driving a few minutes ago, the app simply carries on. The saved time is refreshed
@@ -3102,6 +3209,7 @@
       if (!saved || !saved.end || Date.now() - saved.t > 45 * 60 * 1000) { forgetTrip(); return; }
       navNote('Resuming your trip to ' + saved.endText + '...');
       knownPlaces[saved.endText] = saved.end;
+      lastSearch = { endText: saved.endText, end: saved.end, vias: saved.vias || [] };      // so the search keeps the stops on the way
       document.getElementById('endBox').value = saved.endText;
       document.getElementById('startBox').value = 'My location'; syncStartUI();
       nav.startWhenReady = true;                           // chooseRoute() starts driving as soon as the new route is ready
@@ -3284,6 +3392,7 @@
       // The turn-by-turn steps, used by the Route tab and live navigation.
       currentRoute = { path, along: choice.along, maneuvers: choice.maneuvers, speeds: choice.speeds || [] };
       fixArrivalSide(currentRoute, lastSearch && lastSearch.end);
+      labelVias(currentRoute); renderVias();
       renderDirections();
       nav.index = 0; nav.spoken = {}; nav.rerouting = false;
       if (nav.active) { navNote('✔ New route ready'); speak('New route ready.'); }
@@ -3325,6 +3434,7 @@
       updateEta();
       currentStops = [];
       selectedKeys.clear();                                  // a new route starts with a clean map
+      for (const v of routeVias()) selectedKeys.add(v.key);  // ...except the stops on your route: their pins stay
       for (const key in markerByKey) delete markerByKey[key];
       renderPlan();
       updateFuelLine();
@@ -3364,7 +3474,8 @@
         // For places we already know exactly (favorites, saved trips, your GPS position) we skip the search.
         const start = await resolvePlace(startText);
         const end = await resolvePlace(endText);
-        lastSearch = { startText, endText, start, end };   // remembered so you can save the trip
+        const sameTrip = lastSearch && lastSearch.endText === endText && lastSearch.vias && lastSearch.vias.length;
+        lastSearch = { startText, endText, start, end, vias: sameTrip ? lastSearch.vias : [] };   // remembered so you can save the trip
         rememberPlace(endText, end); rememberPlace(startText, start);       // and remembered as places you use
         // Make sure both places show as pins on the map, even if you typed them instead of picking from the list.
         for (const [which, text, spot] of [['start', startText, start], ['end', endText, end]]) {
@@ -3485,6 +3596,12 @@
     }
 
     // One function sends every request to HERE, so errors are handled in one place. Error messages never include the key.
+    // Like URLSearchParams, but a list (for example several "via" stops) becomes the same name repeated.
+    function hereQuery(params) {
+      const q = new URLSearchParams();
+      for (const [name, value] of Object.entries(params)) (Array.isArray(value) ? value : [value]).forEach(v => q.append(name, v));
+      return q;
+    }
     async function hereFetch(base, params, signal) {
       const key = hereKey();
       const viaServer = !key && !!serverUrl();
@@ -3493,10 +3610,10 @@
       if (viaServer) {
         // Ask the key server instead of HERE. It adds the secret key and passes the answer back unchanged.
         const service = new URL(base).hostname.split('.')[0].replace('router', 'routes');
-        url = serverUrl() + '/api/here/' + service + '?' + new URLSearchParams(params).toString();
+        url = serverUrl() + '/api/here/' + service + '?' + hereQuery(params).toString();
         options.headers = { 'X-Device-Id': deviceId() };
       } else {
-        url = base + '?' + new URLSearchParams({ ...params, apiKey: key }).toString();
+        url = base + '?' + hereQuery({ ...params, apiKey: key }).toString();
       }
       hereBump();
       let response;
@@ -3683,7 +3800,9 @@
       if (prefs.easyRoads) avoid.push('difficultTurns', 'dirtRoad');           // keeps a big rig off tight back-road shortcuts
       if (avoid.length) params['avoid[features]'] = avoid.join(',');
       if (extra.short) params.routingMode = 'short';
-      if (extra.alternatives) params.alternatives = String(extra.alternatives);
+      const vias = routeVias();
+      if (vias.length) params.via = vias.map(v => (v.access || v).lat.toFixed(6) + ',' + (v.access || v).lon.toFixed(6));   // stops on the way, in order
+      else if (extra.alternatives) params.alternatives = String(extra.alternatives);
       const data = await hereFetch('https://router.hereapi.com/v8/routes', params);
       if (wantTolls) hereBump();                         // HERE counts asking for toll prices as one extra request
       if (!(data.routes || []).length) throw new Error('HERE found no truck route between those places.');
@@ -3738,6 +3857,10 @@
     // Collects the routes to compare, the same way the free router's candidates are collected.
     async function hereRouteCandidates(start, end, truck, prefs) {
       const found = [];
+      if (routeVias().length) {                       // with stops on the way: just the one route through them
+        const through = await requestHereRoutes(start, end, truck, prefs, {});
+        return [{ ...through[0], origin: [], source: 'main' }];
+      }
       const [main, short] = await Promise.allSettled([
         requestHereRoutes(start, end, truck, prefs, { alternatives: 2 }),
         requestHereRoutes(start, end, truck, prefs, { short: true })
