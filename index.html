@@ -2545,7 +2545,7 @@
       try { localStorage.setItem('mapRotate', event.target.checked ? 'heading' : 'north'); } catch (e) { }
       syncRecenterTile();
     });
-    const APP_VERSION = 'v39';
+    const APP_VERSION = 'v40';
     document.getElementById('appVersion').textContent = 'TruckRoute ' + APP_VERSION;
 
     // ----- Saved: places you use often (the other two parts, favorites and trips, draw themselves) -----
@@ -3105,13 +3105,26 @@
       const row = document.getElementById('step' + j);
       if (row) { row.classList.add('now'); const list = document.getElementById('dirList'); list.scrollTop = row.offsetTop - list.offsetTop - 60; }
 
-      // Voice: a heads-up a mile ahead (only after long stretches), then the instruction as it gets close.
+      // Voice: a heads-up at 1 mile (when the road before the turn is long enough), then again at about 500 feet.
+      // Speaking starts a little early at speed (the chime and the first words take a couple of seconds), so the
+      // distance you hear matches where you are. Speed comes from how fast we move along the route.
       const spoken = nav.spoken, pre = m.verbal_pre_transition_instruction || m.instruction;
-      const longStretch = j > 0 && maneuvers[j - 1].length >= 1.5;
+      const nowMs = Date.now(), here = along[index];
+      if (nav.spAt && nowMs - nav.spAt >= 800 && nowMs - nav.spAt < 10000) {
+        const mps = (here - nav.spAlong) / ((nowMs - nav.spAt) / 1000);                  // miles per second
+        if (mps >= 0 && mps < 0.03) nav.speed = nav.speed == null ? mps : nav.speed * 0.6 + mps * 0.4;
+      }
+      if (!nav.spAt || nowMs - nav.spAt >= 800) { nav.spAt = nowMs; nav.spAlong = here; }
+      const lead = Math.min(0.06, (nav.speed || 0) * 2.5);                               // about 2.5 seconds of driving
+      const NEAR = 500 / 5280;                                                             // 500 feet, in miles
+      const longStretch = j > 0 && maneuvers[j - 1].length >= 1.2;
       const isRealTurn = isLast || !/^(continue|head|keep straight|go straight|drive)\b/i.test(String(m.instruction || '').trim());
       if (!isRealTurn) { spoken[j + 'far'] = spoken[j + 'near'] = true; }        // nothing to say for "Continue on ..."
-      if (dist <= 1.0 && dist > 0.4 && longStretch && !spoken[j + 'far']) { spoken[j + 'far'] = true; speak('In one mile, ' + lowerFirst(pre)); }
-      if (dist <= 0.25 && !spoken[j + 'near']) { spoken[j + 'far'] = spoken[j + 'near'] = true; speak(pre); }
+      if (dist <= 1.0 + lead && dist >= 0.7 && longStretch && !spoken[j + 'far']) { spoken[j + 'far'] = true; speak('In one mile, ' + lowerFirst(pre)); }
+      if (dist <= NEAR + lead && !spoken[j + 'near']) {
+        spoken[j + 'far'] = spoken[j + 'near'] = true;
+        speak(dist >= 0.05 ? 'In 500 feet, ' + lowerFirst(pre) : pre);                  // very close already: just say it
+      }
       if (isLast && dist < 0.03) { speak('You have arrived.' + (currentRoute.arriveSide === 'ahead' ? ' Your destination is straight ahead.' : currentRoute.arriveSide ? ' Your destination is on the ' + currentRoute.arriveSide + '.' : '')); stopNav(); navNote('🏁 You have arrived.'); nav.arrived = true; }
     }
 
@@ -3325,7 +3338,7 @@
       askForDrivingNotice();
       if (!currentRoute) { say('Find a route first, then press Start driving.'); return; }
       if (!navigator.geolocation) { say('This device has no GPS access.'); return; }
-      nav.active = true; nav.startedAt = Date.now(); nav.index = 0; nav.spoken = {}; nav.follow = true; nav.last = null; nav.offCount = 0; nav.lastTrafficCheck = Date.now();
+      nav.active = true; nav.startedAt = Date.now(); nav.index = 0; nav.spoken = {}; nav.speed = null; nav.spAt = 0; nav.follow = true; nav.last = null; nav.offCount = 0; nav.lastTrafficCheck = Date.now();
       syncRecenterTile();
       document.body.classList.add('driving');   // driving mode: big next-turn card, search card hidden
       setSheet('peek');
@@ -3620,7 +3633,7 @@
       fixArrivalSide(currentRoute, lastSearch && lastSearch.end);
       labelVias(currentRoute); renderVias();
       renderDirections();
-      nav.index = 0; nav.spoken = {}; nav.rerouting = false;
+      nav.index = 0; nav.spoken = {}; nav.rerouting = false; nav.spAt = 0;
       if (nav.active) { navNote('✔ New route ready'); speak('New route ready.'); }
 
       // Draw it: the other routes in gray (tap one to switch), the chosen one in orange on top.
