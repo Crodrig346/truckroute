@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- TruckRoute - map-first layout: search card on top, a slide-up panel at the bottom, dark mode -->
+<!-- Right Lane GPS (formerly TruckRoute) - map-first layout: search card on top, a slide-up panel at the bottom, dark mode -->
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
@@ -11,8 +11,8 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="TruckRoute">
-  <title>TruckRoute</title>
+  <meta name="apple-mobile-web-app-title" content="Right Lane">
+  <title>Right Lane GPS</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css">
 
@@ -500,7 +500,7 @@
     <!-- The search card -->
     <div id="search">
       <div id="brandRow">
-        <span id="brand"><span class="logo"><svg class="ic fill"><use href="#i-nav"/></svg></span><span>Truck<b>Route</b></span></span>
+        <span id="brand"><span class="logo"><svg class="ic fill"><use href="#i-nav"/></svg></span><span>Right Lane <b>GPS</b></span></span>
         <span id="brandButtons">
           <button id="installButton" hidden><svg class="ic"><use href="#i-download"/></svg>Install<span id="installX" title="Hide this button" aria-label="Hide the install button">✕</span></button>
         </span>
@@ -2461,7 +2461,7 @@
       if (document.getElementById('safetyShade')) return;
       const shade = document.createElement('div'); shade.id = 'safetyShade';
       shade.innerHTML = '<div id="safetyBox" role="dialog" aria-modal="true" aria-labelledby="safetyTitle">' +
-        '<h2 id="safetyTitle">Before you drive</h2><p class="sbSub">TruckRoute is a test version. Please read this once.</p><ul>' +
+        '<h2 id="safetyTitle">Before you drive</h2><p class="sbSub">Right Lane GPS is a test version. Please read this once.</p><ul>' +
         '<li><b>⚠</b><span>Routes, low clearances and truck restrictions can be <strong>wrong or missing</strong>.</span></li>' +
         '<li><b>🚧</b><span>Always follow <strong>posted road signs</strong>, height and weight limits, and your company\'s rules, even when the app says otherwise.</span></li>' +
         '<li><b>📵</b><span>Set your route <strong>before you drive</strong>. Don\'t handle your phone while moving.</span></li>' +
@@ -2478,7 +2478,7 @@
     document.getElementById('showSafety').onclick = showSafetyNotice;
     { let seen = null; try { seen = localStorage.getItem('safetyOk'); } catch (e) { } if (seen !== SAFETY_VERSION) showSafetyNotice(); }
 
-    // ----- Send feedback: goes to the TruckRoute server, where only the owner can read it -----
+    // ----- Send feedback: goes to the Right Lane GPS server, where only the owner can read it -----
     {
       let kind = 'problem';
       const kindButtons = document.querySelectorAll('#fbKind [data-fb]');
@@ -2545,8 +2545,8 @@
       try { localStorage.setItem('mapRotate', event.target.checked ? 'heading' : 'north'); } catch (e) { }
       syncRecenterTile();
     });
-    const APP_VERSION = 'v40';
-    document.getElementById('appVersion').textContent = 'TruckRoute ' + APP_VERSION;
+    const APP_VERSION = 'v41';
+    document.getElementById('appVersion').textContent = 'Right Lane GPS ' + APP_VERSION;
 
     // ----- Saved: places you use often (the other two parts, favorites and trips, draw themselves) -----
     function renderSavedPlaces() {
@@ -3402,7 +3402,7 @@
         if (!nav.active || !window.Notification || Notification.permission !== 'granted' || !navigator.serviceWorker) return;
         const reg = await navigator.serviceWorker.getRegistration(); if (!reg) return;
         const to = lastSearch && lastSearch.endText ? ' to ' + lastSearch.endText : '';
-        await reg.showNotification('TruckRoute is still navigating', {
+        await reg.showNotification('Right Lane GPS is still navigating', {
           body: 'Driving' + to + '. Tap to go back to the map.',
           tag: 'driving', renotify: false, silent: true, requireInteraction: true,
           icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', data: { url: './' }
@@ -3859,14 +3859,14 @@
       try { response = await fetch(url, options); }
       catch (error) {
         if (error.name === 'AbortError') throw error;
-        throw new Error(viaServer ? 'Could not reach the TruckRoute server (no internet, or it is down).' : 'Could not reach HERE (no internet, or this website is not in your Trusted domains yet).');
+        throw new Error(viaServer ? 'Could not reach the Right Lane GPS server (no internet, or it is down).' : 'Could not reach HERE (no internet, or this website is not in your Trusted domains yet).');
       }
       if (viaServer && !response.ok) {
         let code = '';
         try { code = (await response.clone().json()).error || ''; } catch (e) { }
         if (response.status === 429) throw new Error('The map service is busy right now (' + (code || 'too many requests') + '). Try again in a moment.');
         if (response.status === 503) throw new Error('The map service is paused for maintenance.');
-        if (response.status >= 400 && response.status < 500 && code && response.status !== 401 && response.status !== 403) throw new Error('The TruckRoute server refused that request (' + code + ').');
+        if (response.status >= 400 && response.status < 500 && code && response.status !== 401 && response.status !== 403) throw new Error('The Right Lane GPS server refused that request (' + code + ').');
       }
       // HERE usually explains a problem in its reply. We pass that explanation along (it never contains the key).
       let explanation = '';
@@ -4124,7 +4124,7 @@
       document.getElementById('hereStatus').textContent = hereKey()
         ? (hereOn() ? '✅ A key is saved on this device. HERE is on.' : 'A key is saved, but HERE is switched off.')
         : serverUrl()
-          ? (hereOn() ? '✅ Connected to the TruckRoute map server. HERE is on (no key needed).' : 'Connected to the TruckRoute server, but HERE is switched off.')
+          ? (hereOn() ? '✅ Connected to the Right Lane GPS map server. HERE is on (no key needed).' : 'Connected to the Right Lane GPS server, but HERE is switched off.')
           : 'No key saved. The free services are being used.';
       showHereUsage();
     }

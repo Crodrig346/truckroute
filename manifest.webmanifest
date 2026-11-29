@@ -1,6 +1,6 @@
 {
-  "name": "TruckRoute",
-  "short_name": "TruckRoute",
+  "name": "Right Lane GPS",
+  "short_name": "Right Lane",
   "description": "GPS for truck drivers: truck-safe routes, fuel stops, truck stops, rest areas and driving-hours planning.",
   "start_url": "./",
   "scope": "./",
