@@ -2206,7 +2206,7 @@
       try { localStorage.setItem('mapRotate', event.target.checked ? 'heading' : 'north'); } catch (e) { }
       syncRecenterTile();
     });
-    const APP_VERSION = 'v35';
+    const APP_VERSION = 'v36';
     document.getElementById('appVersion').textContent = 'TruckRoute ' + APP_VERSION;
 
     // ----- Saved: places you use often (the other two parts, favorites and trips, draw themselves) -----
@@ -2582,13 +2582,28 @@
     var voiceAudio = null, voiceTalking = 0;            // var: the voice button uses these while the app is still starting
     function unlockVoice() {                     // phones only allow sound after a tap: called from the Start / voice buttons
       try {
+        if (voiceAudio && voiceAudio.state === 'closed') voiceAudio = null;            // the phone threw it away: make a new one
         if (!voiceAudio) { const A = window.AudioContext || window.webkitAudioContext; if (A) voiceAudio = new A(); }
-        if (voiceAudio && voiceAudio.state === 'suspended') voiceAudio.resume();
+        if (voiceAudio && voiceAudio.state !== 'running') voiceAudio.resume().catch(() => { });   // also wakes it after the phone paused it
       } catch (e) { }
     }
     function setAudioFocus(talking) {
       try { if (navigator.audioSession) navigator.audioSession.type = talking ? 'transient' : 'auto'; } catch (e) { }
     }
+    // Leaving the app or coming back: forget any prompt that was cut off (so the next one asks the phone again to turn other
+    // sound down), give the sound back to music, and wake the app's sound up again on return.
+    function resetVoice() {
+      voiceTalking = 0; setAudioFocus(false);
+      try { if (window.speechSynthesis) { window.speechSynthesis.cancel(); if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } } catch (e) { }
+    }
+    document.addEventListener('visibilitychange', () => {
+      resetVoice();
+      if (document.visibilityState === 'visible' && voiceAudio) { try { voiceAudio.resume().catch(() => { }); } catch (e) { } }
+    });
+    // Any tap counts as permission to play sound again (some phones need one after you come back).
+    document.addEventListener('pointerdown', () => {
+      if (voiceAudio && voiceAudio.state !== 'running' && document.getElementById('voiceBox').checked) unlockVoice();
+    }, { passive: true });
     function chime() {                            // about a third of a second: a high note then a lower one
       if (!voiceAudio || voiceAudio.state !== 'running') return 0;
       try {
@@ -2605,15 +2620,22 @@
         return 380;
       } catch (e) { return 0; }
     }
-    function speak(text) {
+    async function speak(text) {
       if (!document.getElementById('voiceBox').checked) return;
       if (!window.speechSynthesis) return;
       try {
+        if (voiceTalking === 0) setAudioFocus(false);     // a fresh "turn other sound down" request every time, not a stale one
         voiceTalking++; setAudioFocus(true);              // ask the phone to turn other sound down first
-        const done = () => { if (--voiceTalking <= 0) { voiceTalking = 0; setAudioFocus(false); } };
+        let finished = false;
+        const done = () => { if (finished) return; finished = true; if (--voiceTalking <= 0) { voiceTalking = 0; setAudioFocus(false); } };
+        setTimeout(done, 4000 + text.length * 90);        // safety: some phones never say a cut-off prompt "finished"
         const u = new SpeechSynthesisUtterance(text);
         u.volume = 1; u.rate = 0.95;                      // full volume, a touch slower so it is clear over road noise
         u.onend = done; u.onerror = done;
+        if (voiceAudio && voiceAudio.state !== 'running') {        // the phone paused the app's sound: wake it (briefly) first
+          try { await Promise.race([voiceAudio.resume(), new Promise(r => setTimeout(r, 400))]); } catch (e) { }
+        }
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();         // a voice left paused while away
         const wait = chime();
         setTimeout(() => { try { window.speechSynthesis.speak(u); } catch (e) { done(); } }, wait);
       } catch (e) { }
