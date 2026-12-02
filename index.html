@@ -128,7 +128,7 @@
     #filterCard .fGrid button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 5px; min-height: 60px;
       border: 2px solid var(--line); border-radius: 12px; background: var(--field); color: var(--text); font: inherit; font-size: 11.5px; font-weight: 700; line-height: 1.12; text-align: center; cursor: pointer; }
     #filterCard .fGrid button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
-    #filterCard .fGrid button.on::after { content: '✓'; position: absolute; top: 3px; right: 5px; font-size: 12px; font-weight: 800; color: var(--accent); }
+    #filterCard .fGrid button.on::after { content: 'âœ“'; position: absolute; top: 3px; right: 5px; font-size: 12px; font-weight: 800; color: var(--accent); }
     #filterCard .fGrid button:not(.on) .badge { opacity: .55; filter: saturate(.6); }
     #filterCard .badge { width: 26px; height: 26px; }
     #filterCard .badge .ic { width: 15px; height: 15px; }
@@ -277,7 +277,7 @@
     #pageBack:active, #pageClose:active { background: var(--line); }
     @media (max-width: 899px) {
       body[data-page="open"] #search, body[data-page="open"] #navButton, body[data-page="open"] #sheet, body[data-page="open"] #etaBar, body[data-page="open"] #speedSigns, body[data-page="open"] #stopFab, body[data-page="open"] #compassBtn { display: none !important; }
-      body.driving #page { top: var(--head-h, 0px); padding-top: 0; }      /* while driving, a menu opens BELOW the city / next-turn header, so its own ‹ Map and ✕ stay visible */
+      body.driving #page { top: var(--head-h, 0px); padding-top: 0; }      /* while driving, a menu opens BELOW the city / next-turn header, so its own â€¹ Map and âœ• stay visible */
     }
     #message { font-size: 15px; font-weight: 600; }
     #message:empty { display: none; }      /* nothing to say = no empty gap */
@@ -502,7 +502,7 @@
       <div id="brandRow">
         <span id="brand"><span class="logo"><svg class="ic fill"><use href="#i-nav"/></svg></span><span>Right Lane <b>GPS</b></span></span>
         <span id="brandButtons">
-          <button id="installButton" hidden><svg class="ic"><use href="#i-download"/></svg>Install<span id="installX" title="Hide this button" aria-label="Hide the install button">✕</span></button>
+          <button id="installButton" hidden><svg class="ic"><use href="#i-download"/></svg>Install<span id="installX" title="Hide this button" aria-label="Hide the install button">âœ•</span></button>
         </span>
       </div>
       <div class="field">
@@ -572,15 +572,15 @@
 
     <!-- Speed limit signs, shown while driving (the posted limit from HERE, and your own top speed if you set one) -->
     <div id="speedSigns">
-      <div id="speedSign" hidden><small>SPEED<br>LIMIT</small><b id="speedNum"></b></div>
+      <div id="speedSign" hidden><small id="speedLbl">SPEED<br>LIMIT</small><b id="speedNum"></b></div>
     </div>
 
     <!-- The full-page menus. On a phone this covers the map until you go back; on a computer it is the side panel. -->
     <div id="page">
       <div id="pageHead">
-        <button id="pageBack" aria-label="Back to the map">‹ Map</button>
+        <button id="pageBack" aria-label="Back to the map">â€¹ Map</button>
         <h2 id="pageTitle">Stops</h2>
-        <button id="pageClose" aria-label="Close this menu">✕</button>
+        <button id="pageClose" aria-label="Close this menu">âœ•</button>
       </div>
       <div id="panes">
         <div id="stops">
@@ -619,17 +619,17 @@
         </div>
 
         <div id="settings">
-          <!-- The Settings menu: a short list. Each line opens its own small page (with "‹ Settings" to come back). -->
+          <!-- The Settings menu: a short list. Each line opens its own small page (with "â€¹ Settings" to come back). -->
           <div id="setMenu">
-            <button class="setItem" data-sub="setTruck"><svg class="ic"><use href="#i-truck"/></svg><span><b>My truck</b><small id="sumTruck"></small></span><i>›</i></button>
-            <button class="setItem" data-sub="setRoute"><svg class="ic"><use href="#i-route"/></svg><span><b>Route options</b><small id="sumRoute"></small></span><i>›</i></button>
-            <button class="setItem" data-sub="setApp"><svg class="ic"><use href="#i-contrast"/></svg><span><b>App settings</b><small id="sumApp"></small></span><i>›</i></button>
-            <button class="setItem" data-sub="setFeedback"><svg class="ic"><use href="#i-chat"/></svg><span><b>Send feedback</b><small>Report a problem or share an idea</small></span><i>›</i></button>
-            <button class="setItem" data-sub="setAbout"><svg class="ic"><use href="#i-pin"/></svg><span><b>About</b><small>Safety, privacy and data sources</small></span><i>›</i></button>
+            <button class="setItem" data-sub="setTruck"><svg class="ic"><use href="#i-truck"/></svg><span><b>My truck</b><small id="sumTruck"></small></span><i>â€º</i></button>
+            <button class="setItem" data-sub="setRoute"><svg class="ic"><use href="#i-route"/></svg><span><b>Route options</b><small id="sumRoute"></small></span><i>â€º</i></button>
+            <button class="setItem" data-sub="setApp"><svg class="ic"><use href="#i-contrast"/></svg><span><b>App settings</b><small id="sumApp"></small></span><i>â€º</i></button>
+            <button class="setItem" data-sub="setFeedback"><svg class="ic"><use href="#i-chat"/></svg><span><b>Send feedback</b><small>Report a problem or share an idea</small></span><i>â€º</i></button>
+            <button class="setItem" data-sub="setAbout"><svg class="ic"><use href="#i-pin"/></svg><span><b>About</b><small>Safety, privacy and data sources</small></span><i>â€º</i></button>
           </div>
 
           <section class="setSub" id="setTruck" hidden>
-            <button class="subBack">‹ Settings</button>
+            <button class="subBack">â€¹ Settings</button>
             <h3>My truck</h3>
             <div id="truck">
               <label>Height (ft) <input id="heightBox" type="number" step="0.1" value="13.5"></label>
@@ -644,7 +644,7 @@
           </section>
 
           <section class="setSub" id="setRoute" hidden>
-            <button class="subBack">‹ Settings</button>
+            <button class="subBack">â€¹ Settings</button>
             <h3>Route options</h3>
             <div id="prefs">
               <label>Toll roads
@@ -661,19 +661,20 @@
 
           <div id="trafficHome" hidden><input id="trafficBox" type="checkbox" role="switch" aria-label="Live traffic"></div>
           <section class="setSub" id="setApp" hidden>
-            <button class="subBack">‹ Settings</button>
+            <button class="subBack">â€¹ Settings</button>
             <h3>App settings</h3>
             <div class="setRow"><span>Appearance</span>
               <span class="seg"><button data-theme-pick="light">Light</button><button data-theme-pick="dark">Dark</button></span></div>
             <div class="setRow"><span>Map</span>
               <span class="seg"><button data-map-pick="street">Street</button><button data-map-pick="satellite">Satellite</button></span></div>
-            <label class="check setRow"><span>🔊 Voice guidance while driving</span><input type="checkbox" id="voiceBox"></label>
-            <label class="check setRow" id="duckRow" hidden><span>🎵 Lower music while giving directions (Android test)</span><input type="checkbox" id="duckBox"></label>
+            <label class="check setRow"><span>ðŸ”Š Voice guidance while driving</span><input type="checkbox" id="voiceBox"></label>
+            <label class="check setRow"><span>ðŸš¦ Announce speed limit changes (needs voice guidance)</span><input type="checkbox" id="limitVoiceBox"></label>
+            <label class="check setRow" id="duckRow" hidden><span>ðŸŽµ Lower music while giving directions (Android test)</span><input type="checkbox" id="duckBox"></label>
             <label class="check setRow"><span>Turn the map to face where you are heading</span><input type="checkbox" id="headingUpBox"></label>
           </section>
 
           <section class="setSub" id="setFeedback" hidden>
-            <button class="subBack">‹ Settings</button>
+            <button class="subBack">â€¹ Settings</button>
             <h3>Send feedback</h3>
             <p class="hint">Found a problem, or have an idea? Tell us here. It goes straight to the developer.</p>
             <div class="setRow"><span>This is</span>
@@ -689,12 +690,12 @@
           </section>
 
           <section class="setSub" id="setAbout" hidden>
-            <button class="subBack">‹ Settings</button>
+            <button class="subBack">â€¹ Settings</button>
             <h3>About</h3>
             <div class="aboutBtns"><button type="button" id="showSafety">Safety notice</button><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></div>
             <p class="hint">Stops and restrictions come from community and commercial map data and may be incomplete.
               The hours plan is a planning aid, not a legal log: use your ELD and obey posted signs.</p>
-            <p class="hint">Map © OpenFreeMap, OpenMapTiles, OpenStreetMap contributors. Satellite imagery © Esri.
+            <p class="hint">Map Â© OpenFreeMap, OpenMapTiles, OpenStreetMap contributors. Satellite imagery Â© Esri.
               Truck routing, addresses and stops by HERE, with free OpenStreetMap services as a backup.</p>
             <p class="hint" id="appVersion"></p>
           </section>
@@ -739,9 +740,9 @@
     function webglWorks() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
     try {
       if (typeof L.maplibreGL !== 'function' || typeof maplibregl === 'undefined' || !webglWorks()) throw new Error('vector maps unavailable');
-      streetMap = L.maplibreGL({ style: STREET_STYLE, attribution: '© OpenFreeMap © OpenMapTiles Data from OpenStreetMap' });
+      streetMap = L.maplibreGL({ style: STREET_STYLE, attribution: 'Â© OpenFreeMap Â© OpenMapTiles Data from OpenStreetMap' });
     } catch (e) {
-      streetMap = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' });
+      streetMap = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: 'Â© OpenStreetMap contributors' });
     }
     streetMap.addTo(map);
     // Tidy up the street map: hide the small stuff (minor street names, path names, neighborhood names, building outlines)
@@ -814,7 +815,7 @@
     // NOTE: fine for testing; check Esri's terms (or switch to a paid imagery provider) before selling the app in the stores.
     const satelliteMap = L.layerGroup([
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19, className: 'satelliteTile', attribution: 'Imagery © Esri, Maxar, Earthstar Geographics'
+        maxZoom: 19, className: 'satelliteTile', attribution: 'Imagery Â© Esri, Maxar, Earthstar Geographics'
       }),
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, className: 'satelliteTile' }),
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, className: 'satelliteTile' })
@@ -1041,7 +1042,7 @@
     };
     filterControl.addTo(map);
     const MAP_OPTS_HTML =
-      '<div class="moHead"><b>Map view</b><button class="moClose" type="button" aria-label="Close">✕</button></div>' +
+      '<div class="moHead"><b>Map view</b><button class="moClose" type="button" aria-label="Close">âœ•</button></div>' +
       '<div class="moPick">' +
         '<button type="button" data-mo-map="street"><svg viewBox="0 0 56 56"><rect width="56" height="56" fill="#eceae4"/><path d="M0 38h56M20 0v56" stroke="#fff" stroke-width="7"/>' +
           '<path d="M0 14 56 46" stroke="#f6d37a" stroke-width="6"/><path d="M36 0v56" stroke="#fff" stroke-width="3"/><rect x="40" y="6" width="12" height="9" rx="2" fill="#cfe5c3"/></svg>Street</button>' +
@@ -1133,7 +1134,7 @@
     }
 
     // Asks Nominatim (the free address search) for up to 6 matches and tidies them up.
-    // Note: its rules say not to search on every keystroke, so we only search when you press Enter or 🔍.
+    // Note: its rules say not to search on every keystroke, so we only search when you press Enter or ðŸ”.
     // Suite, unit and floor numbers aren't in the map data and make searches fail ("123 Main St Suite 200"),
     // so we remove them before searching.
     function cleanAddress(text) {
@@ -1193,7 +1194,7 @@
     }
 
     // Asks BOTH services at once and combines the answers (removing duplicates). Note: Nominatim's rules say
-    // not to search on every keystroke, so we only search when you press Enter or 🔍.
+    // not to search on every keystroke, so we only search when you press Enter or ðŸ”.
     async function searchBoth(query) {
       const bias = mapBias();
       const [a, b] = await Promise.allSettled([searchNominatim(query, bias), searchPhoton(query, bias)]);
@@ -1245,7 +1246,7 @@
     // Used when you press "Find route" without picking from the list: take the best match automatically.
     async function findPlace(name) {
       const results = await searchPlaces(name);
-      if (results.length === 0) throw new Error('Could not find "' + name + '". Try adding the city and state, press 🔍 to see choices, or tap the map to drop a pin.');
+      if (results.length === 0) throw new Error('Could not find "' + name + '". Try adding the city and state, press ðŸ” to see choices, or tap the map to drop a pin.');
       // For something like "orange, tx" the first answer can be a whole county whose "center" is in the
       // countryside far from any road, so for town names we prefer the actual town. For street addresses we
       // prefer an exact spot.
@@ -1406,7 +1407,7 @@
         if (c === closest && shorterEnough) c.tags.push('Shortest');
         if (c === saver && saverEnough) c.tags.push('Fuel saver');
         c.tags.push(...c.origin);
-        c.title = c.tags.length ? c.tags.slice(0, 2).join(' · ') : 'Alternative';
+        c.title = c.tags.length ? c.tags.slice(0, 2).join(' Â· ') : 'Alternative';
       }
       // A route that only came from the "shortest" request and earned no label isn't worth showing.
       const kept = choices.filter(c => c.tags.length || !(c.sources.size === 1 && c.sources.has('short')));
@@ -1415,7 +1416,7 @@
       if (mainAt > 0) {
         const [main] = kept.splice(mainAt, 1);
         main.tags.unshift('Recommended');
-        main.title = main.tags.slice(0, 2).join(' · ');
+        main.title = main.tags.slice(0, 2).join(' Â· ');
         kept.unshift(main);
       }
       return kept;
@@ -1561,7 +1562,7 @@
       if (tags.amenity === 'parking' && (tags.hgv === 'yes' || tags.hgv === 'designated' || tags['capacity:hgv'] || tags['parking:hgv'])) return 'parking';
       return null;
     }
-    const ICONS = { fuel: '⛽', truck: '🚛', rest: '🅿️', scale: '⚖️', parking: '🅿️', bridge: '🌉' };   // (old emoji, now only used in a few text hints)
+    const ICONS = { fuel: 'â›½', truck: 'ðŸš›', rest: 'ðŸ…¿ï¸', scale: 'âš–ï¸', parking: 'ðŸ…¿ï¸', bridge: 'ðŸŒ‰' };   // (old emoji, now only used in a few text hints)
 
     // ---------- Icon helpers: round colored badges for the map pins and list rows ----------
     const KIND_LOOK = {                     // [color, which icon from the icon set]
@@ -1662,26 +1663,26 @@
     function stopMatches(s) {
       return !stopQuery || (s.name + ' ' + NAMES[s.kind] + ' ' + (s.tags.brand || '')).toLowerCase().includes(stopQuery);
     }
-    // Tap a stop in a list: show its pin and fly there. Tap it again: hide the pin.
+    // Tap a stop in a list: always show its pin, fly there and open its pop-up (the buttons to drive there are in the pop-up).
+    // The pop-up has a "Hide pin" button to take the pin off the map again.
     function toggleSelectStop(s, row) {
       const pin = markerByKey[s.key];
-      if (selectedKeys.has(s.key)) {
-        selectedKeys.delete(s.key);
-        if (row) row.classList.remove('selected');
-        const tooLow = s.kind === 'bridge' && s.clearance < Number(document.getElementById('heightBox').value) * FEET_TO_METERS;
-        const stillWanted = tooLow || filterOn(s) || (stopQuery && stopMatches(s));
-        if (pin && !stillWanted) stopMarkers.removeLayer(pin);
-      } else {
-        selectedKeys.add(s.key);
-        if (row) row.classList.add('selected');
-        if (pin) {
-          stopMarkers.addLayer(pin);
-          if (window.innerWidth < 900) setSheet('peek');       // on a phone, go back to the map so you can see the pin
-          stopFollowing();                                      // while driving, keep the map on this stop (tap re-center to go back to the truck)
-          map.setView([s.lat, s.lon], Math.max(map.getZoom(), 13));
-          pin.openPopup();
-        }
-      }
+      selectedKeys.add(s.key);
+      if (row) row.classList.add('selected');
+      if (!pin) return;
+      stopMarkers.addLayer(pin);
+      if (window.innerWidth < 900) setSheet('peek');       // on a phone, go back to the map so you can see the pin
+      stopFollowing();                                      // while driving, keep the map on this stop (tap re-center to go back to the truck)
+      map.setView([s.lat, s.lon], Math.max(map.getZoom(), 13));
+      pin.openPopup();
+    }
+    function hideStopPin(s) {
+      selectedKeys.delete(s.key);
+      const pin = markerByKey[s.key];
+      const tooLow = s.kind === 'bridge' && s.clearance < Number(document.getElementById('heightBox').value) * FEET_TO_METERS;
+      const stillWanted = tooLow || filterOn(s) || (stopQuery && stopMatches(s)) || isVia(s);
+      if (pin && !stillWanted) stopMarkers.removeLayer(pin);
+      refreshStops();
     }
     function refreshStops() { if (redrawStops) redrawStops(); }
     let stopsBase = { path: [], along: [] };       // the route the stop list is measured against
@@ -1722,17 +1723,18 @@
       const meta = document.createElement('div'); meta.className = 'meta';
       const price = prices[stop.key];
       meta.textContent = [NAMES[stop.kind], stop.place, stop.exit ? 'Exit ' + stop.exit : '', stop.away != null ? stop.away.toFixed(1) + ' mi off route' : '',
-        stop.kind === 'bridge' ? 'posted ' + fmtFt(stop.clearance) : '', price ? '$' + price.p.toFixed(2) + ' diesel (' + ageText(price.t) + ')' : ''].filter(Boolean).join(' · ');
+        stop.kind === 'bridge' ? 'posted ' + fmtFt(stop.clearance) : '', price ? '$' + price.p.toFixed(2) + ' diesel (' + ageText(price.t) + ')' : ''].filter(Boolean).join(' Â· ');
       box.appendChild(meta);
       const btns = document.createElement('div'); btns.className = 'btns';
       const add = (label, cls, fn) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = (e) => { e.stopPropagation(); fn(b); }; btns.appendChild(b); };
-      if (stop.kind !== 'bridge') add(isFavorite(stop.key) ? '★ Saved' : '☆ Save', '', (b) => { toggleFavorite(stop); b.textContent = isFavorite(stop.key) ? '★ Saved' : '☆ Save'; refreshStops(); });
+      if (stop.kind !== 'bridge') add(isFavorite(stop.key) ? 'â˜… Saved' : 'â˜† Save', '', (b) => { toggleFavorite(stop); b.textContent = isFavorite(stop.key) ? 'â˜… Saved' : 'â˜† Save'; refreshStops(); });
       if (stop.kind === 'fuel' || stop.kind === 'truck') add('$ Diesel price', '', () => { map.closePopup(); askPrice(stop); });
       if (stop.kind !== 'bridge' && currentRoute && lastSearch && lastSearch.end) {
-        if (isVia(stop)) add('✓ On your route · Remove', '', () => { map.closePopup(); removeVia(stop.key); });
-        else add('➕ Add to route', 'go', () => { map.closePopup(); addVia(stop); });
+        if (isVia(stop)) add('âœ“ On your route Â· Remove', '', () => { map.closePopup(); removeVia(stop.key); });
+        else add('âž• Add to route', 'go', () => { map.closePopup(); addVia(stop); });
         add('Go here instead', '', () => { map.closePopup(); goToStop(stop); });
       } else if (stop.kind !== 'bridge') add('Go here', 'go', () => { map.closePopup(); goToStop(stop); });
+      if (stop.kind !== 'bridge' && selectedKeys.has(stop.key) && !isVia(stop)) add('Hide pin', '', () => { map.closePopup(); hideStopPin(stop); });
       box.appendChild(btns);
       return box;
     }
@@ -1752,11 +1754,11 @@
       const via = { key: stop.key, name: stop.name, lat: stop.lat, lon: stop.lon, access: stop.access || null, mile: mileOnRoute(stop.lat, stop.lon) };
       const vias = routeVias().filter(v => v.key !== stop.key).concat(via).sort((a, b) => a.mile - b.mile).slice(0, 5);   // at most 5
       selectedKeys.add(stop.key);                                   // its pin stays on the map
-      await rerouteWithVias(vias, '➕ Adding ' + stop.name + ' to your route...', (extra) => '✔ ' + stop.name + ' added to your route' + extra);
+      await rerouteWithVias(vias, 'âž• Adding ' + stop.name + ' to your route...', (extra) => 'âœ” ' + stop.name + ' added to your route' + extra);
     }
     async function removeVia(key) {
       const gone = routeVias().find(v => v.key === key);
-      await rerouteWithVias(routeVias().filter(v => v.key !== key), '↻ Removing ' + (gone ? gone.name : 'the stop') + '...', () => '✔ ' + (gone ? gone.name : 'Stop') + ' removed from your route');
+      await rerouteWithVias(routeVias().filter(v => v.key !== key), 'â†» Removing ' + (gone ? gone.name : 'the stop') + '...', () => 'âœ” ' + (gone ? gone.name : 'Stop') + ' removed from your route');
     }
     async function rerouteWithVias(vias, busy, doneText) {
       const before = currentTrip ? currentTrip.hours * 3600 : null;
@@ -1780,7 +1782,7 @@
         } catch (e) { say('Sorry: ' + e.message); }
       }
     }
-    // The stops on the way, listed under the route with a ✕ to take each one off.
+    // The stops on the way, listed under the route with a âœ• to take each one off.
     function renderVias() {
       const line = document.getElementById('viaLine'); line.innerHTML = '';
       const vias = routeVias(); if (!vias.length || !currentRoute) return;
@@ -1788,7 +1790,7 @@
       for (const v of vias) {
         const chip = document.createElement('span'); chip.className = 'via';
         chip.appendChild(document.createTextNode(v.name));
-        const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.title = 'Remove ' + v.name; x.setAttribute('aria-label', x.title);
+        const x = document.createElement('button'); x.type = 'button'; x.textContent = 'âœ•'; x.title = 'Remove ' + v.name; x.setAttribute('aria-label', x.title);
         x.onclick = () => removeVia(v.key);
         chip.appendChild(x); line.appendChild(chip);
       }
@@ -1814,7 +1816,7 @@
       if (left.length === vias.length) return;
       const reached = vias.filter(v => !left.includes(v)).map(v => v.name).join(', ');
       lastSearch = { ...lastSearch, vias: left };
-      navNote('✔ Reached ' + reached); rememberTrip(); renderVias();
+      navNote('âœ” Reached ' + reached); rememberTrip(); renderVias();
     }
     // Drive to a stop. While driving, the route is simply changed to end there (quick, from where you are).
     async function goToStop(stop) {
@@ -1823,8 +1825,8 @@
       document.getElementById('endBox').value = stop.name;
       if (nav.active && nav.last && lastSearch) {
         lastSearch = { ...lastSearch, endText: stop.name, end, vias: [] };
-        navNote('↻ Going to ' + stop.name + '...');
-        try { await adoptRoute(await quickRoute(nav.last[0], nav.last[1])); rememberTrip(); navNote('✔ Now driving to ' + stop.name); }
+        navNote('â†» Going to ' + stop.name + '...');
+        try { await adoptRoute(await quickRoute(nav.last[0], nav.last[1])); rememberTrip(); navNote('âœ” Now driving to ' + stop.name); }
         catch (e) { navNote('Could not make a route to ' + stop.name + ' right now.'); }
       } else {
         document.getElementById('goButton').click();
@@ -1854,11 +1856,11 @@
       if (document.getElementById('mapOpts')) closeMapOpts();
       const shade = document.createElement('div'); shade.id = 'filterShade';
       const box = document.createElement('div'); box.id = 'filterCard'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Stop filters');
-      box.innerHTML = '<div class="moHead"><b>Show on the map</b><button class="moClose" type="button" aria-label="Close">✕</button></div>' +
+      box.innerHTML = '<div class="moHead"><b>Show on the map</b><button class="moClose" type="button" aria-label="Close">âœ•</button></div>' +
         '<h5>Truck stops</h5><div class="fGrid">' + STOP_FILTERS.slice(0, 8).map(filterTileHtml).join('') + '</div>' +
         '<h5>Along the road</h5><div class="fGrid">' + STOP_FILTERS.slice(8).map(filterTileHtml).join('') + '</div>' +
         '<p class="fNote"></p>' +
-        '<div class="fFoot"><button type="button" class="fClear">Clear all</button><button type="button" class="go fList">See the list ›</button></div>';
+        '<div class="fFoot"><button type="button" class="fClear">Clear all</button><button type="button" class="go fList">See the list â€º</button></div>';
       if (currentRoute) box.querySelector('.fNote').remove(); else box.querySelector('.fNote').textContent = 'Find a route, then pins show for these stops along it.';
       document.body.append(shade, box);
       const tile = document.getElementById('filterTile');
@@ -2054,8 +2056,8 @@
       const tight = stops.filter(s => s.kind === 'bridge' && s.clearance >= truckHeightM).length;
       const warn = document.getElementById('warnLine');
       warn.textContent =
-        tooLow ? '⚠ ' + tooLow + ' clearance' + (tooLow > 1 ? 's' : '') + ' LOWER than your truck near this route. Tap to see.'
-        : tight ? '⚠ ' + tight + ' tight clearance' + (tight > 1 ? 's' : '') + ' near this route. Tap to see.'
+        tooLow ? 'âš  ' + tooLow + ' clearance' + (tooLow > 1 ? 's' : '') + ' LOWER than your truck near this route. Tap to see.'
+        : tight ? 'âš  ' + tight + ' tight clearance' + (tight > 1 ? 's' : '') + ' near this route. Tap to see.'
         : '';                                                    // nothing low or tight: no message at all
       warn.classList.toggle('tap', !!(tooLow || tight));
 
@@ -2098,10 +2100,10 @@
         const tooLowForYou = s.kind === 'bridge' && s.clearance < truckHeightM;
         const row = document.createElement('div');
         row.className = 'stop';
-        row.textContent = s.name + (isFavorite(s.key) ? '  ★' : '');
+        row.textContent = s.name + (isFavorite(s.key) ? '  â˜…' : '');
         { const h = document.createElement('span'); h.innerHTML = stopBadgeHtml(s, 'row', tooLowForYou); row.prepend(h.firstChild); }   // the colored round icon at the left
         const detail = document.createElement('small');
-        detail.textContent = (s.place ? s.place + ' · ' : '') + (s.exit ? 'Exit ' + s.exit + ' · ' : '') +
+        detail.textContent = (s.place ? s.place + ' Â· ' : '') + (s.exit ? 'Exit ' + s.exit + ' Â· ' : '') +
                             s.away.toFixed(1) + ' mi off route' + priceText(s, cheapestKey) +
                             (s.kind === 'scale' ? ' - open/closed status not available' : '') +
                             (s.kind === 'parking' && s.tags['capacity:hgv'] ? ' - ' + s.tags['capacity:hgv'] + ' truck spaces' : '') +
@@ -2124,7 +2126,7 @@
           head.className = 'stopGroup';
           head.innerHTML = '<span></span><small></small>';
           head.firstChild.textContent = GROUP_NAMES[kind] + ' (' + members.length + ')';
-          head.lastChild.textContent = open ? 'hide ▴' : 'show ▾';
+          head.lastChild.textContent = open ? 'hide â–´' : 'show â–¾';
           head.onclick = () => { groupOpenChoice[kind] = !open; refreshStops(); };
           box.appendChild(head);
           if (open) for (const s of members) box.appendChild(makeRow(s));
@@ -2207,7 +2209,7 @@
 
       const top = document.createElement('div');
       top.className = 'item';
-      top.textContent = 'Leave ' + when(plan.leaveAt) + '  →  arrive ' + when(plan.arrive);
+      top.textContent = 'Leave ' + when(plan.leaveAt) + '  â†’  arrive ' + when(plan.arrive);
       top.id = 'planTop';
       const sub = document.createElement('small');
       sub.textContent = plan.events.length ? plan.events.length + ' required stop(s) on this trip. Planning aid only - your ELD is the legal record.'
@@ -2228,14 +2230,14 @@
         else suggestion.textContent = currentStops.length ? 'No truck stop or rest area found before this point - plan ahead!' : 'Stops are still loading...';
         row.appendChild(suggestion);
         row.style.cursor = stop ? 'pointer' : 'default';
-        if (stop) row.onclick = () => { if (selectedKeys.has(stop.key)) map.setView([stop.lat, stop.lon], 14); else toggleSelectStop(stop, null); };
+        if (stop) row.onclick = () => toggleSelectStop(stop, null);
         box.appendChild(row);
       }
     }
     // Recalculate whenever you change your hours.
     function updateHoursSummary() {
       const v = id => document.getElementById(id).value;
-      document.getElementById('hoursSummary').textContent = v('driveLeftBox') + ' h drive left · ' + v('windowLeftBox') + ' h window';
+      document.getElementById('hoursSummary').textContent = v('driveLeftBox') + ' h drive left Â· ' + v('windowLeftBox') + ' h window';
     }
     for (const id of ['driveLeftBox', 'windowLeftBox', 'sinceBreakBox', 'departBox']) {
       document.getElementById(id).addEventListener('change', () => { renderPlan(); updateHoursSummary(); });
@@ -2296,7 +2298,7 @@
       const key = cheapestStopKey(currentStops);
       if (!key) { line.textContent = ''; return; }
       const stop = currentStops.find(s => s.key === key);
-      line.textContent = '⛽ About $' + (gallons * prices[key].p).toFixed(0) + ' in diesel at $' + prices[key].p.toFixed(2) + ' (' + stop.name + ')';
+      line.textContent = 'â›½ About $' + (gallons * prices[key].p).toFixed(0) + ' in diesel at $' + prices[key].p.toFixed(2) + ' (' + stop.name + ')';
     }
     document.getElementById('mpgBox').addEventListener('change', updateFuelLine);
     document.getElementById('warnLine').addEventListener('click', () => {
@@ -2320,7 +2322,7 @@
     function saveFavorites() { try { localStorage.setItem('myFavorites', JSON.stringify(favorites)); } catch (e) { } }
     const isFavorite = key => favorites.some(f => f.key === key);
 
-    const favMarkers = L.layerGroup().addTo(map);   // ⭐ pins that stay on the map
+    const favMarkers = L.layerGroup().addTo(map);   // â­ pins that stay on the map
 
     function toggleFavorite(stop) {
       if (isFavorite(stop.key)) favorites = favorites.filter(f => f.key !== stop.key);
@@ -2349,7 +2351,7 @@
       favMarkers.clearLayers();
       document.getElementById('favCount').textContent = favorites.length ? ' (' + favorites.length + ')' : '';
       if (!favorites.length) {
-        box.innerHTML = '<div class="item"><small>Tap a stop on the map, then ☆ Save, to keep it here.</small></div>';
+        box.innerHTML = '<div class="item"><small>Tap a stop on the map, then â˜† Save, to keep it here.</small></div>';
         return;
       }
       for (const f of favorites) {
@@ -2371,7 +2373,7 @@
           say('Destination set to ' + f.name + '. Press Find route.');
         };
         const remove = document.createElement('button');
-        remove.textContent = '✕';
+        remove.textContent = 'âœ•';
         remove.title = 'Remove';
         remove.onclick = (event) => {
           event.stopPropagation();
@@ -2388,7 +2390,7 @@
     renderFavorites();
 
     // The dock at the bottom: Truck, Stops, Route, Favs, Trips. On a phone each icon opens its menu as a FULL PAGE over the map;
-    // tap the same icon again, "‹ Map" or ✕ to go back to the map. On a computer the menu is the side panel and is always shown.
+    // tap the same icon again, "â€¹ Map" or âœ• to go back to the map. On a computer the menu is the side panel and is always shown.
     const PAGE_TITLES = { stops: 'Stops', route: 'Route', saved: 'Saved', settings: 'Settings' };
     const PAGE_TABS = { stops: 'tabStops', route: 'tabRoute', saved: 'tabSaved', settings: 'tabTruck' };
     let currentPage = 'stops';
@@ -2462,10 +2464,10 @@
       const shade = document.createElement('div'); shade.id = 'safetyShade';
       shade.innerHTML = '<div id="safetyBox" role="dialog" aria-modal="true" aria-labelledby="safetyTitle">' +
         '<h2 id="safetyTitle">Before you drive</h2><p class="sbSub">Right Lane GPS is a test version. Please read this once.</p><ul>' +
-        '<li><b>⚠</b><span>Routes, low clearances and truck restrictions can be <strong>wrong or missing</strong>.</span></li>' +
-        '<li><b>🚧</b><span>Always follow <strong>posted road signs</strong>, height and weight limits, and your company\'s rules, even when the app says otherwise.</span></li>' +
-        '<li><b>📵</b><span>Set your route <strong>before you drive</strong>. Don\'t handle your phone while moving.</span></li>' +
-        '<li><b>⏱</b><span>The hours plan is a planning aid. <strong>Your ELD is the legal record.</strong></span></li>' +
+        '<li><b>âš </b><span>Routes, low clearances and truck restrictions can be <strong>wrong or missing</strong>.</span></li>' +
+        '<li><b>ðŸš§</b><span>Always follow <strong>posted road signs</strong>, height and weight limits, and your company\'s rules, even when the app says otherwise.</span></li>' +
+        '<li><b>ðŸ“µ</b><span>Set your route <strong>before you drive</strong>. Don\'t handle your phone while moving.</span></li>' +
+        '<li><b>â±</b><span>The hours plan is a planning aid. <strong>Your ELD is the legal record.</strong></span></li>' +
         '</ul><p class="sbPriv">No account, no ads, and your trips are not sold. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>' +
         '<button type="button" class="sbOk">I understand</button></div>';
       document.body.appendChild(shade);
@@ -2500,7 +2502,7 @@
           if (response.status === 429) throw new Error('busy');
           if (!response.ok) throw new Error('status ' + response.status);
           document.getElementById('fbText').value = '';
-          status('✔ Thank you! Your message was sent.', 'ok');
+          status('âœ” Thank you! Your message was sent.', 'ok');
         } catch (e) {
           status(e.message === 'busy' ? 'You have sent a lot of messages today. Please try again tomorrow.'
                                       : 'Could not send right now. Check your signal and try again. Your message is still here.', 'bad');
@@ -2508,16 +2510,16 @@
       };
     }
     document.querySelectorAll('.subBack').forEach(b => { b.onclick = closeSetSub; });
-    // The one-line summaries under each Settings line, e.g. "13.5 ft · 80,000 lbs · 70 ft"
+    // The one-line summaries under each Settings line, e.g. "13.5 ft Â· 80,000 lbs Â· 70 ft"
     function refreshSettingsSummary() {
       const v = id => document.getElementById(id);
-      v('sumTruck').textContent = v('heightBox').value + ' ft high · ' + Number(v('weightBox').value || 0).toLocaleString() + ' lbs · ' + v('lengthBox').value + ' ft long' +
-        (v('hazmatBox').checked ? ' · hazmat' : '') + (Number(v('maxSpeedBox').value) ? ' · top ' + v('maxSpeedBox').value + ' mph' : '');
+      v('sumTruck').textContent = v('heightBox').value + ' ft high Â· ' + Number(v('weightBox').value || 0).toLocaleString() + ' lbs Â· ' + v('lengthBox').value + ' ft long' +
+        (v('hazmatBox').checked ? ' Â· hazmat' : '') + (Number(v('maxSpeedBox').value) ? ' Â· top ' + v('maxSpeedBox').value + ' mph' : '');
       const sel = id => v(id).options[v(id).selectedIndex].text.replace(/ \(.*\)/, '').toLowerCase();
-      v('sumRoute').textContent = 'Tolls: ' + sel('tollsBox') + ' · Ferries: ' + sel('ferryBox') +
-        (v('easyRoadsBox').checked ? ' · no tight turns' : '');
-      v('sumApp').textContent = (document.documentElement.getAttribute('data-theme') === 'dark' ? 'Dark' : 'Light') + ' · ' + (v('trafficBox').checked ? 'traffic on · ' : '') +
-        (map.hasLayer(satelliteMap) ? 'satellite' : 'street map') + ' · voice ' + (v('voiceBox').checked ? 'on' : 'off');
+      v('sumRoute').textContent = 'Tolls: ' + sel('tollsBox') + ' Â· Ferries: ' + sel('ferryBox') +
+        (v('easyRoadsBox').checked ? ' Â· no tight turns' : '');
+      v('sumApp').textContent = (document.documentElement.getAttribute('data-theme') === 'dark' ? 'Dark' : 'Light') + ' Â· ' + (v('trafficBox').checked ? 'traffic on Â· ' : '') +
+        (map.hasLayer(satelliteMap) ? 'satellite' : 'street map') + ' Â· voice ' + (v('voiceBox').checked ? 'on' : 'off');
     }
     // App settings: light/dark, street/satellite, voice and heading-up, as simple switches.
     function setBaseMap(which) {
@@ -2541,11 +2543,16 @@
       box.checked = duckOn();
       box.addEventListener('change', () => { try { localStorage.setItem('androidDuck', box.checked ? '1' : '0'); } catch (e) { } });
     }
+    {
+      const box = document.getElementById('limitVoiceBox');
+      box.checked = speakLimitsOn();
+      box.addEventListener('change', () => { try { localStorage.setItem('speakLimits', box.checked ? '1' : '0'); } catch (e) { } });
+    }
     document.getElementById('headingUpBox').addEventListener('change', (event) => {
       try { localStorage.setItem('mapRotate', event.target.checked ? 'heading' : 'north'); } catch (e) { }
       syncRecenterTile();
     });
-    const APP_VERSION = 'v41';
+    const APP_VERSION = 'v42';
     document.getElementById('appVersion').textContent = 'Right Lane GPS ' + APP_VERSION;
 
     // ----- Saved: places you use often (the other two parts, favorites and trips, draw themselves) -----
@@ -2561,7 +2568,7 @@
         const note = document.createElement('small'); note.textContent = place.full; row.appendChild(note);
         const go = document.createElement('button'); go.textContent = 'Go';
         go.onclick = (event) => { event.stopPropagation(); closePage(); choosePlace('end', place); say('Destination set to ' + place.label + '. Press Find route.'); };
-        const remove = document.createElement('button'); remove.textContent = '✕'; remove.title = 'Forget this place';
+        const remove = document.createElement('button'); remove.textContent = 'âœ•'; remove.title = 'Forget this place';
         remove.onclick = (event) => { event.stopPropagation(); forgetPlace(place); renderSavedPlaces(); };
         row.appendChild(go); row.appendChild(remove);
         row.onclick = () => { closePage(); map.setView([place.lat, place.lon], 14); };
@@ -2627,11 +2634,11 @@
       previewMarkers[which].openPopup();
       say((which === 'start' ? 'Start' : 'Destination') + ' set to ' + place.label + (place.precise ? '.' : ' (the middle of the town - add a street address for an exact spot).'));
     }
-    // Press Enter or 🔍 in a box: show the matching places to choose from.
+    // Press Enter or ðŸ” in a box: show the matching places to choose from.
     async function showChoices(which) {
       const text = document.getElementById(which + 'Box').value.trim();
       const list = document.getElementById('choices');
-      if (!text) { say('Type an address or place first, then press 🔍 or Enter.'); return; }
+      if (!text) { say('Type an address or place first, then press ðŸ” or Enter.'); return; }
       list.dataset.source = '';
       list.style.display = 'block';
       list.innerHTML = '<div class="choice"><small>Searching...</small></div>';
@@ -2703,7 +2710,7 @@
     // ---------- Suggestions while you type ----------
     // After you pause for a moment, we ask Photon for a few matches and show them under the boxes, so you can
     // tap one instead of typing the whole address. (Photon is built for this. Nominatim's rules forbid it, so
-    // the fuller 🔍 / Enter search still uses both services.)
+    // the fuller ðŸ” / Enter search still uses both services.)
     let suggestTimer = null, suggestSeq = 0, suggestAbort = null;
 
     // ----- Places you use often -----
@@ -2748,7 +2755,7 @@
         fillPlaceRow(row, place);
         const note = document.createElement('small'); note.textContent = place.full; row.appendChild(note);
         const remove = document.createElement('button');
-        remove.textContent = '✕'; remove.title = 'Forget this place'; remove.setAttribute('aria-label', 'Forget this place');
+        remove.textContent = 'âœ•'; remove.title = 'Forget this place'; remove.setAttribute('aria-label', 'Forget this place');
         remove.style.cssText = 'float:right;border:0;background:transparent;color:var(--muted);font-size:18px;padding:0 4px;margin:-2px 0 0 8px';
         remove.onclick = (event) => { event.stopPropagation(); forgetPlace(place); showHistoryList(which, text); };
         row.prepend(remove);
@@ -2813,7 +2820,7 @@
         more.innerHTML = number ? '<b>' + svgIcon('i-search') + ' Need the exact house ' + number + '? Tap to search addresses</b>' : '<small>Not here? Tap for more matches (searches two services)</small>';
         more.onclick = () => { list.dataset.source = ''; showChoices(which); };
         list.appendChild(more);
-      } catch (error) { /* a cancelled or failed suggestion is fine: the 🔍 search still works */ }
+      } catch (error) { /* a cancelled or failed suggestion is fine: the ðŸ” search still works */ }
     }
     // Tap anywhere on the map to drop a pin: great for a dock, a yard or a spot with no address.
     map.on('click', (event) => {
@@ -2831,7 +2838,7 @@
       }
       L.popup().setLatLng(event.latlng).setContent(box).openOn(map);
     });
-    // The 📍 button: put your current GPS position in the Start box.
+    // The ðŸ“ button: put your current GPS position in the Start box.
     // The trip starts from where you are, unless you tap "Change" and type another start address.
     function showStartField() {
       document.getElementById('startField').hidden = false;
@@ -3105,7 +3112,7 @@
       const row = document.getElementById('step' + j);
       if (row) { row.classList.add('now'); const list = document.getElementById('dirList'); list.scrollTop = row.offsetTop - list.offsetTop - 60; }
 
-      // Voice: a heads-up at 1 mile (when the road before the turn is long enough), then again at about 500 feet.
+      // Voice: a heads-up at 1 mile (when the road before the turn is long enough), then again at about 500 feet (1000 feet above 55 mph).
       // Speaking starts a little early at speed (the chime and the first words take a couple of seconds), so the
       // distance you hear matches where you are. Speed comes from how fast we move along the route.
       const spoken = nav.spoken, pre = m.verbal_pre_transition_instruction || m.instruction;
@@ -3116,16 +3123,17 @@
       }
       if (!nav.spAt || nowMs - nav.spAt >= 800) { nav.spAt = nowMs; nav.spAlong = here; }
       const lead = Math.min(0.06, (nav.speed || 0) * 2.5);                               // about 2.5 seconds of driving
-      const NEAR = 500 / 5280;                                                             // 500 feet, in miles
+      const fast = (nav.speed || 0) * 3600 > 55;                                          // faster than 55 mph: more warning (5 seconds is too little at highway speed)
+      const NEAR_FT = fast ? 1000 : 500, NEAR = NEAR_FT / 5280;                           // the last call: 1000 feet on the highway, 500 feet otherwise
       const longStretch = j > 0 && maneuvers[j - 1].length >= 1.2;
       const isRealTurn = isLast || !/^(continue|head|keep straight|go straight|drive)\b/i.test(String(m.instruction || '').trim());
       if (!isRealTurn) { spoken[j + 'far'] = spoken[j + 'near'] = true; }        // nothing to say for "Continue on ..."
       if (dist <= 1.0 + lead && dist >= 0.7 && longStretch && !spoken[j + 'far']) { spoken[j + 'far'] = true; speak('In one mile, ' + lowerFirst(pre)); }
       if (dist <= NEAR + lead && !spoken[j + 'near']) {
         spoken[j + 'far'] = spoken[j + 'near'] = true;
-        speak(dist >= 0.05 ? 'In 500 feet, ' + lowerFirst(pre) : pre);                  // very close already: just say it
+        speak(dist >= 0.05 ? 'In ' + NEAR_FT + ' feet, ' + lowerFirst(pre) : pre);          // very close already: just say it
       }
-      if (isLast && dist < 0.03) { speak('You have arrived.' + (currentRoute.arriveSide === 'ahead' ? ' Your destination is straight ahead.' : currentRoute.arriveSide ? ' Your destination is on the ' + currentRoute.arriveSide + '.' : '')); stopNav(); navNote('🏁 You have arrived.'); nav.arrived = true; }
+      if (isLast && dist < 0.03) { speak('You have arrived.' + (currentRoute.arriveSide === 'ahead' ? ' Your destination is straight ahead.' : currentRoute.arriveSide ? ' Your destination is on the ' + currentRoute.arriveSide + '.' : '')); stopNav(); navNote('ðŸ You have arrived.'); nav.arrived = true; }
     }
 
     // A short status note under the driving header.
@@ -3228,9 +3236,9 @@
     // Tap the town name for a fresh reading of where you are right now.
     document.getElementById('dhLeft').addEventListener('click', async () => {
       if (!nav.active || !nav.last || placeNow.busy) return;
-      navNote('📍 Checking exactly where you are...');
+      navNote('ðŸ“ Checking exactly where you are...');
       await lookUpPlace(nav.last[0], nav.last[1], true);
-      navNote(placeNow.failedAt ? 'Could not check your location right now.' : '📍 ' + document.getElementById('dhCity').textContent + (document.getElementById('dhMeta').textContent ? ', ' + document.getElementById('dhMeta').textContent : ''));
+      navNote(placeNow.failedAt ? 'Could not check your location right now.' : 'ðŸ“ ' + document.getElementById('dhCity').textContent + (document.getElementById('dhMeta').textContent ? ', ' + document.getElementById('dhMeta').textContent : ''));
     });
 
     // ----- The next turn, in the driving header (minimal: an arrow, the distance, and the street) -----
@@ -3307,7 +3315,7 @@
       if (nav.rerouting || now - nav.lastReroute < 10000) return;   // at most once every 10 seconds
       nav.rerouting = true; nav.lastReroute = now;
       speak('Recalculating.');
-      navNote('↻ Off route - recalculating...');
+      navNote('â†» Off route - recalculating...');
       try { await adoptRoute(await quickRoute(lat, lon)); }
       catch (e) { nav.rerouting = false; navNote('Cannot recalculate right now. Keep going, trying again...'); }     // it tries again after 10 s while you are still off the line
     }
@@ -3324,7 +3332,7 @@
         if (saved >= 240) {
           await adoptRoute(found);
           const minutes = Math.round(saved / 60);
-          navNote('⚡ Faster route found: saves about ' + minutes + ' min');
+          navNote('âš¡ Faster route found: saves about ' + minutes + ' min');
           speak('Faster route found. It saves about ' + minutes + ' minutes.');
         }
       } catch (e) { /* a failed check is fine: the next one is in 8 minutes */ }
@@ -3338,7 +3346,7 @@
       askForDrivingNotice();
       if (!currentRoute) { say('Find a route first, then press Start driving.'); return; }
       if (!navigator.geolocation) { say('This device has no GPS access.'); return; }
-      nav.active = true; nav.startedAt = Date.now(); nav.index = 0; nav.spoken = {}; nav.speed = null; nav.spAt = 0; nav.follow = true; nav.last = null; nav.offCount = 0; nav.lastTrafficCheck = Date.now();
+      nav.active = true; nav.startedAt = Date.now(); nav.index = 0; nav.spoken = {}; nav.speed = null; nav.spAt = 0; nav.limitSaid = null; nav.limitNew = null; nav.follow = true; nav.last = null; nav.offCount = 0; nav.lastTrafficCheck = Date.now();
       syncRecenterTile();
       document.body.classList.add('driving');   // driving mode: big next-turn card, search card hidden
       setSheet('peek');
@@ -3529,7 +3537,7 @@
           say('Loaded "' + t.name + '". Press Find route.');
         };
         const remove = document.createElement('button');
-        remove.textContent = '✕';
+        remove.textContent = 'âœ•';
         remove.title = 'Delete this trip';
         remove.onclick = (event) => { event.stopPropagation(); trips.splice(k, 1); saveTrips(); renderTrips(); };
         row.appendChild(load); row.appendChild(remove);
@@ -3611,10 +3619,10 @@
         card.className = 'routeCard' + (i === chosenRoute ? ' on' : '');
         const title = document.createElement('b'), main = document.createElement('span'), more = document.createElement('small');
         title.textContent = choice.title;
-        main.textContent = formatDuration(choice.seconds) + ' · ' + choice.miles.toFixed(0) + ' mi';
-        more.textContent = '≈ ' + choice.gallons.toFixed(0) + ' gal' +
-          (choice.hasToll ? ' · tolls' + (choice.tollCost != null ? ' $' + choice.tollCost.toFixed(choice.tollCost < 10 ? 2 : 0) : '') : '') +
-          (choice.hasFerry ? ' · ferry' : '');
+        main.textContent = formatDuration(choice.seconds) + ' Â· ' + choice.miles.toFixed(0) + ' mi';
+        more.textContent = 'â‰ˆ ' + choice.gallons.toFixed(0) + ' gal' +
+          (choice.hasToll ? ' Â· tolls' + (choice.tollCost != null ? ' $' + choice.tollCost.toFixed(choice.tollCost < 10 ? 2 : 0) : '') : '') +
+          (choice.hasFerry ? ' Â· ferry' : '');
         card.title = 'The fuel figure is a rough estimate from distance and average speed. It does not know about hills, wind, load or traffic.';
         card.append(title, main, more);
         card.onclick = () => chooseRoute(i);
@@ -3634,7 +3642,7 @@
       labelVias(currentRoute); renderVias();
       renderDirections();
       nav.index = 0; nav.spoken = {}; nav.rerouting = false; nav.spAt = 0;
-      if (nav.active) { navNote('✔ New route ready'); speak('New route ready.'); }
+      if (nav.active) { navNote('âœ” New route ready'); speak('New route ready.'); }
 
       // Draw it: the other routes in gray (tap one to switch), the chosen one in orange on top.
       routeStuff.clearLayers();
@@ -3664,9 +3672,9 @@
       }
       renderRouteOptions();
       say((routeChoices.length > 1 ? '' :
-            choice.miles.toFixed(0) + ' miles · ' + formatDuration(choice.seconds) +
-            (choice.hasToll ? ' · tolls' + (choice.tollCost != null ? ' $' + choice.tollCost.toFixed(2) : '') : '') +
-            (choice.hasFerry ? ' · ferry' : '')) + routeSourceNote + lastCoarseNote);
+            choice.miles.toFixed(0) + ' miles Â· ' + formatDuration(choice.seconds) +
+            (choice.hasToll ? ' Â· tolls' + (choice.tollCost != null ? ' $' + choice.tollCost.toFixed(2) : '') : '') +
+            (choice.hasFerry ? ' Â· ferry' : '')) + routeSourceNote + lastCoarseNote);
 
       // Work out the required breaks for this route.
       currentTrip = { hours: choice.seconds / 3600, miles: choice.miles, gallons: choice.gallons, delay: choice.delaySeconds };
@@ -3727,7 +3735,7 @@
         // If you typed a street address but we could only match the town, say so (see the note after the route).
         const looksLikeAddress = t => /^\d+\s/.test(t);
         const coarse = [[startText, start], [endText, end]].filter(([t, p]) => looksLikeAddress(t) && p.coarse).map(([t]) => t);
-        const coarseNote = coarse.length ? ' NOTE: "' + coarse.join('" and "') + '" matched only the town center, not the exact address. Press 🔍 to pick the address, or tap the map to drop a pin.' : '';
+        const coarseNote = coarse.length ? ' NOTE: "' + coarse.join('" and "') + '" matched only the town center, not the exact address. Press ðŸ” to pick the address, or tap the map to drop a pin.' : '';
 
         // Read the truck settings from the boxes and remember them for next time.
         const truck = {
@@ -3922,7 +3930,7 @@
         { q: query, at: hereAt(bias), in: 'countryCode:USA,CAN,MEX', limit: '6', lang: 'en-US' }, signal);
       return rankByTypedState(herePlaces(data.items || []), query);
     }
-    // The fuller search behind the 🔍 button and Enter (HERE "Discover": addresses and businesses).
+    // The fuller search behind the ðŸ” button and Enter (HERE "Discover": addresses and businesses).
     async function searchHere(query) {
       const data = await hereFetch('https://discover.search.hereapi.com/v1/discover',
         { q: query, at: hereAt(mapBias()), in: 'countryCode:USA,CAN,MEX', limit: '8', lang: 'en-US' });
@@ -4030,7 +4038,7 @@
       if (truck.lengthFt > 45) params['vehicle[trailerCount]'] = '1';              // a tractor-trailer, not a straight truck
       if (truck.hazmat) params['vehicle[shippedHazardousGoods]'] = 'other';
       if (wantTolls) params.currency = 'USD';
-      params.spans = 'speedLimit';                                                  // posted speed limits along the route
+      params.spans = 'speedLimit,maxSpeed';                                           // the posted limit, and the limit for THIS vehicle (lower for trucks in some states)
       if (truck.maxSpeedMph) params['vehicle[speedCap]'] = (truck.maxSpeedMph * 0.44704).toFixed(2);   // your top speed, in meters per second
       if (trafficOn()) params.departureTime = new Date().toISOString().replace(/\.\d+Z$/, 'Z');       // leaving now: HERE uses live traffic
       const avoid = [];
@@ -4066,8 +4074,12 @@
         meters += (section.summary && section.summary.length) || 0;
         if (section.transport && section.transport.mode === 'ferry') hasFerry = true;
         // Posted speed limits (HERE gives them in meters per second; posted limits are in steps of 5 mph).
+        // maxSpeed is the limit that applies to your truck (for example 55 in California). It can be a word ("unlimited"), which we ignore.
         for (const span of section.spans || []) {
-          if (typeof span.speedLimit === 'number') speeds.push({ i: Math.min(path.length - 1, base + (span.offset || 0)), mph: Math.round(span.speedLimit * 2.23694 / 5) * 5 });
+          const car = typeof span.speedLimit === 'number' ? Math.round(span.speedLimit * 2.23694 / 5) * 5 : null;
+          const truck = typeof span.maxSpeed === 'number' ? Math.round(span.maxSpeed * 2.23694 / 5) * 5 : null;
+          const mph = truck != null && (car == null || truck < car) ? truck : car;
+          if (mph != null) speeds.push({ i: Math.min(path.length - 1, base + (span.offset || 0)), mph, truck: car != null && truck != null && truck < car });
         }
         for (const action of section.actions || []) {
           maneuvers.push({
@@ -4122,9 +4134,9 @@
       document.getElementById('useHereRouting').checked = hereRoutingOn();
       document.getElementById('useHereTolls').checked = hereTollsOn();
       document.getElementById('hereStatus').textContent = hereKey()
-        ? (hereOn() ? '✅ A key is saved on this device. HERE is on.' : 'A key is saved, but HERE is switched off.')
+        ? (hereOn() ? 'âœ… A key is saved on this device. HERE is on.' : 'A key is saved, but HERE is switched off.')
         : serverUrl()
-          ? (hereOn() ? '✅ Connected to the Right Lane GPS map server. HERE is on (no key needed).' : 'Connected to the Right Lane GPS server, but HERE is switched off.')
+          ? (hereOn() ? 'âœ… Connected to the Right Lane GPS map server. HERE is on (no key needed).' : 'Connected to the Right Lane GPS server, but HERE is switched off.')
           : 'No key saved. The free services are being used.';
       showHereUsage();
     }
@@ -4163,22 +4175,22 @@
       try {
         const geo = await hereFetch('https://geocode.search.hereapi.com/v1/geocode', { q: 'Memphis, TN', in: 'countryCode:USA', limit: '1' });
         const place = geo.items && geo.items[0];
-        let text = place ? '✅ Address search works (found ' + (place.address.label || 'Memphis').replace(/, United States$/, '') + '). ' : 'Address search answered but found nothing. ';
+        let text = place ? 'âœ… Address search works (found ' + (place.address.label || 'Memphis').replace(/, United States$/, '') + '). ' : 'Address search answered but found nothing. ';
         status.textContent = text + 'Checking stops along a route...';
         const stops = await askHereSection([[35.1495, -90.049], [35.3, -89.6], [35.6145, -88.8139]]);
         text += stops.length
-          ? '✅ Stops along a route work (' + stops.length + ' found on a test route near Memphis). '
-          : '⚠️ Stops along a route found 0 places on a test route near Memphis. Press Diagnose to see why. ';
+          ? 'âœ… Stops along a route work (' + stops.length + ' found on a test route near Memphis). '
+          : 'âš ï¸ Stops along a route found 0 places on a test route near Memphis. Press Diagnose to see why. ';
         status.textContent = text + 'Checking truck routing...';
         try {
           const trip = (await requestHereRoutes({ lat: 35.1495, lon: -90.049 }, { lat: 35.6145, lon: -88.8139 }, truckFromBoxes(), readRoutePrefs(), {}))[0].trip;
-          text += '✅ Truck routing works (Memphis to Jackson, TN: ' + trip.summary.length.toFixed(0) + ' mi, ' + formatDuration(trip.summary.time) + ', ' + trip.legs[0].maneuvers.length + ' steps).';
+          text += 'âœ… Truck routing works (Memphis to Jackson, TN: ' + trip.summary.length.toFixed(0) + ' mi, ' + formatDuration(trip.summary.time) + ', ' + trip.legs[0].maneuvers.length + ' steps).';
         } catch (routingProblem) {
-          text += '⚠️ Truck routing did not work: ' + routingProblem.message;
+          text += 'âš ï¸ Truck routing did not work: ' + routingProblem.message;
         }
         status.textContent = text;
       } catch (error) {
-        status.textContent = '❌ ' + error.message;
+        status.textContent = 'âŒ ' + error.message;
       }
       showHereUsage();
     };
@@ -4208,7 +4220,7 @@
           const sample = items.slice(0, 3).map(item => item.title + ' [' + (item.categories || []).map(c => c.id).join(' ') + ']').join('; ');
           report += name + ': ' + items.length + ' found' + (sample ? ' - ' + sample : '') + '\n';
         } catch (error) {
-          report += name + ': ❌ ' + error.message + '\n';
+          report += name + ': âŒ ' + error.message + '\n';
         }
         status.textContent = report + '...';
       }
@@ -4222,7 +4234,7 @@
                     trip.legs[0].maneuvers.length + ' steps, tolls: ' + (trip.summary.has_toll ? 'yes' + (candidates[0].tollCost != null ? ' ($' + candidates[0].tollCost.toFixed(2) + ')' : ' (no price)') : 'none') +
                     ', critical warnings: ' + notices + '\n';
         } catch (error) {
-          report += name + ': ❌ ' + error.message + '\n';
+          report += name + ': âŒ ' + error.message + '\n';
         }
         status.textContent = report + '...';
       }
@@ -4285,12 +4297,12 @@
       const info = etaNumbers();
       if (!info) return;
       const arrive = 'Arrive ' + clockText(info.arrive), left = formatDuration(info.seconds + info.breakSeconds) + ' left';
-      const breaksNote = info.breakSeconds ? ' · incl. ' + formatDuration(info.breakSeconds) + ' of required breaks' : '';
+      const breaksNote = info.breakSeconds ? ' Â· incl. ' + formatDuration(info.breakSeconds) + ' of required breaks' : '';
       const planTop = document.getElementById('planTop');                 // the Route menu's first line follows along while driving
-      if (nav.active && planTop && planTop.firstChild && planTop.firstChild.nodeType === 3) planTop.firstChild.textContent = 'Driving now  →  arrive ' + clockText(info.arrive) + ' (' + left + ')';
+      if (nav.active && planTop && planTop.firstChild && planTop.firstChild.nodeType === 3) planTop.firstChild.textContent = 'Driving now  â†’  arrive ' + clockText(info.arrive) + ' (' + left + ')';
       const arriveIsMain = etaMode() === 'arrive';
       document.getElementById('etaBig').textContent = arriveIsMain ? arrive : left;
-      document.getElementById('etaSmall').textContent = (arriveIsMain ? left : arrive) + ' · ' + info.miles.toFixed(0) + ' mi' + breaksNote;
+      document.getElementById('etaSmall').textContent = (arriveIsMain ? left : arrive) + ' Â· ' + info.miles.toFixed(0) + ' mi' + breaksNote;
       const delay = document.getElementById('etaDelay');
       if (info.delay == null) { delay.textContent = ''; delay.className = ''; }
       else if (info.delay < 120) { delay.textContent = 'No traffic delay'; delay.className = 'ok'; }
@@ -4311,11 +4323,36 @@
       while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (list[mid].i <= index) lo = mid; else hi = mid - 1; }
       return list[lo].mph;
     }
+    function truckLimitAt(index) {                  // true when the limit shown is lower than the posted one because you are in a truck
+      const list = currentRoute && currentRoute.speeds;
+      if (!list || !list.length || index < list[0].i) return false;
+      let lo = 0, hi = list.length - 1;
+      while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (list[mid].i <= index) lo = mid; else hi = mid - 1; }
+      return !!list[lo].truck;
+    }
     function updateSpeedSign() {
       // Only the posted limit is shown. Your own top speed is used for the arrival time, but never displayed here.
       const limit = postedLimitAt(nav.index);
       document.getElementById('speedSign').hidden = !limit;
       if (limit) document.getElementById('speedNum').textContent = limit;
+      document.getElementById('speedLbl').innerHTML = truckLimitAt(nav.index) ? 'TRUCK<br>LIMIT' : 'SPEED<br>LIMIT';
+      announceLimitChange(limit);
+    }
+    // Says "Speed limit 55." when the posted limit changes. It waits a few seconds to be sure the change is real (the map data
+    // has a few short blips), never talks over a turn prompt, and gives up if the moment has passed.
+    function speakLimitsOn() { try { return localStorage.getItem('speakLimits') !== '0'; } catch (e) { return true; } }
+    function announceLimitChange(limit) {
+      if (!nav.active || !currentRoute || !limit) return;
+      const here = currentRoute.along[Math.min(nav.index, currentRoute.along.length - 1)];
+      if (nav.limitSaid == null) { nav.limitSaid = limit; nav.limitNew = null; return; }          // first reading: remember it, say nothing
+      if (limit === nav.limitSaid) { nav.limitNew = null; return; }
+      if (!nav.limitNew || nav.limitNew.mph !== limit) nav.limitNew = { mph: limit, mile: here };
+      const held = here - nav.limitNew.mile;                                                       // miles driven since it changed
+      if (held < 0.04) return;                                                                      // wait a few seconds: is it a blip?
+      if (held > 0.4) { nav.limitSaid = limit; nav.limitNew = null; return; }                      // too late to be useful: just remember it
+      if (voiceTalking > 0) return;                                                                 // a prompt is being spoken: try again next reading
+      nav.limitSaid = limit; nav.limitNew = null;
+      if (speakLimitsOn()) speak((truckLimitAt(nav.index) ? 'Truck speed limit ' : 'Speed limit ') + limit + '.');
     }
 
     // ---------- Show my location when the app opens ----------
