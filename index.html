@@ -125,6 +125,27 @@
     #setAbout .aboutBtns { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
     #setAbout .aboutBtns a, #setAbout .aboutBtns button { flex: 1; min-width: 140px; height: 42px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 10px;
       background: var(--field); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+    /* "Stops ahead": the fuel-pump button while driving, and its card with the next few stops */
+    .nsBar { display: none; }
+    body.driving .nsBar { display: block; }
+    #nextStopsCard { position: fixed; z-index: 2000; width: 330px; max-width: calc(100vw - 76px); max-height: calc(100vh - 16px); overflow-y: auto;
+      background: var(--card); color: var(--text); border-radius: 16px; box-shadow: var(--shadow); padding: 12px 12px 10px; transform-origin: 0 100%; animation: mapOptsIn .16s ease-out; }
+    #nextStopsCard .moHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    #nextStopsCard .moHead b { font-size: 18px; }
+    #nextStopsCard .moClose { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--field); color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+    #nextStopsCard .nsRow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 68px; margin-bottom: 8px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 14px;
+      background: var(--field); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+    #nextStopsCard .nsRow:disabled { opacity: .7; cursor: default; }
+    #nextStopsCard .nsRow .badge { flex: none; width: 34px; height: 34px; margin: 0; }
+    #nextStopsCard .nsMid { flex: 1; min-width: 0; }
+    #nextStopsCard .nsMid b { display: block; font-size: 17px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #nextStopsCard .nsMid small { display: block; margin-top: 2px; font-size: 13.5px; color: var(--muted); font-weight: 600; }
+    #nextStopsCard .nsAdd { flex: none; padding: 9px 12px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: 15px; font-weight: 800; }
+    #nextStopsCard .nsRow:disabled .nsAdd { background: transparent; color: var(--muted); }
+    #nextStopsCard .nsNote { margin: 2px 2px 8px; font-size: 14px; color: var(--muted); }
+    #nextStopsCard .nsFine { margin: 0 2px 8px; font-size: 12px; color: var(--muted); }
+    #nextStopsCard .fFoot { display: flex; gap: 8px; }
+    #nextStopsCard .fFoot button { flex: 1; height: 44px; border: 0; border-radius: 10px; background: var(--field); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
     /* The Filters card: which stops get pins on the map */
     #filterTile { position: relative; }
     #filterTile .fCount { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--accent);
@@ -685,6 +706,7 @@
             <label class="check setRow"><span>🔊 Voice guidance while driving</span><input type="checkbox" id="voiceBox"></label>
             <label class="check setRow"><span>🚦 Announce speed limit changes (needs voice guidance)</span><input type="checkbox" id="limitVoiceBox"></label>
             <label class="check setRow"><span>⚠ Warn about low clearances and weigh stations ahead (needs voice guidance)</span><input type="checkbox" id="hazardVoiceBox"></label>
+            <label class="check setRow"><span>⛽ Announce stops ahead that match your Filters (needs voice guidance)</span><input type="checkbox" id="stopVoiceBox"></label>
             <label class="check setRow" id="duckRow" hidden><span>🎵 Lower music while giving directions (Android test)</span><input type="checkbox" id="duckBox"></label>
             <label class="check setRow"><span>Turn the map to face where you are heading</span><input type="checkbox" id="headingUpBox"></label>
           </section>
@@ -1057,6 +1079,18 @@
       return bar;
     };
     filterControl.addTo(map);
+    const nextStopsControl = L.control({ position: 'bottomleft' });
+    nextStopsControl.onAdd = () => {
+      const bar = L.DomUtil.create('div', 'leaflet-bar voiceTile nsBar');
+      const button = L.DomUtil.create('a', '', bar);
+      button.id = 'nextStopsTile'; button.href = '#'; button.setAttribute('role', 'button');
+      button.title = 'Stops ahead on your route'; button.setAttribute('aria-label', button.title);
+      button.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h14"/><path d="M8 8h4"/><path d="M15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>';
+      L.DomEvent.disableClickPropagation(bar);
+      L.DomEvent.on(button, 'click', (event) => { L.DomEvent.preventDefault(event); if (document.getElementById('nextStopsCard')) closeNextStops(); else openNextStops(); });
+      return bar;
+    };
+    nextStopsControl.addTo(map);
     const MAP_OPTS_HTML =
       '<div class="moHead"><b>Map view</b><button class="moClose" type="button" aria-label="Close">✕</button></div>' +
       '<div class="moPick">' +
@@ -1928,6 +1962,87 @@
     function closeFilters() { if (hist.filt) { hist.filt = false; histBack(); } closeFiltersUI(); }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('filterCard')) closeFilters(); });
     document.getElementById('filterBtn').onclick = openFilters;
+
+    // ----- Stops ahead: the next few stops on your route, one tap to add one (made for a quick glance while driving) -----
+    function stopsAhead(limit) {
+      if (!nav.active || !currentRoute) return [];
+      const here = currentRoute.along[Math.min(nav.index, currentRoute.along.length - 1)];
+      const wanted = (st) => visibleFilters.size ? filterOn(st) : (st.kind === 'truck' || st.kind === 'rest' || st.kind === 'parking');   // your Filters choice, or truck stops, rest areas and truck parking
+      return currentStops.filter(st => st.kind !== 'bridge' && st.mile >= here - 0.1 && wanted(st)).sort((a, b) => a.mile - b.mile).slice(0, limit)
+        .map(st => ({ stop: st, ahead: Math.max(0, st.mile - here) }));
+    }
+    let nextStopsTimer = 0;
+    function renderNextStops() {
+      const card = document.getElementById('nextStopsCard'); if (!card) return;
+      const list = card.querySelector('.nsList'); list.innerHTML = '';
+      const rows = stopsAhead(3);
+      if (!rows.length) {
+        const p = document.createElement('p'); p.className = 'nsNote';
+        p.textContent = currentStops.length ? 'No matching stops ahead. Tap Filters to choose which kinds of stops to show.' : 'Still looking for stops along your route...';
+        list.appendChild(p); return;
+      }
+      for (const { stop, ahead } of rows) {
+        const row = document.createElement('button'); row.type = 'button'; row.className = 'nsRow';
+        const holder = document.createElement('span'); holder.innerHTML = stopBadgeHtml(stop, 'row', false); if (holder.firstChild) row.appendChild(holder.firstChild);
+        const mid = document.createElement('span'); mid.className = 'nsMid';
+        const name = document.createElement('b'); name.textContent = stop.name;
+        const sub = document.createElement('small');
+        const price = prices[stop.key];
+        sub.textContent = [feetOrMiles(ahead) + ' ahead', stop.exit ? 'Exit ' + stop.exit : '', stop.away > 0.3 ? stop.away.toFixed(1) + ' mi off route' : '', price ? '$' + price.p.toFixed(2) + ' diesel' : ''].filter(Boolean).join(' · ');
+        mid.append(name, sub); row.appendChild(mid);
+        const add = document.createElement('span'); add.className = 'nsAdd'; add.textContent = isVia(stop) ? '✓ On route' : '+ Add'; row.appendChild(add);
+        if (isVia(stop)) row.disabled = true;
+        row.onclick = () => { closeNextStops(); speak('Adding ' + stop.name + ' to your route.'); addVia(stop); };
+        list.appendChild(row);
+      }
+    }
+    function openNextStops() {
+      if (document.getElementById('nextStopsCard')) return;
+      if (document.getElementById('filterCard')) closeFiltersUI();
+      if (document.getElementById('mapOpts')) closeMapOpts();
+      const shade = document.createElement('div'); shade.id = 'nextStopsShade'; shade.style.cssText = 'position:fixed;inset:0;z-index:1999';
+      const box = document.createElement('div'); box.id = 'nextStopsCard'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Stops ahead');
+      box.innerHTML = '<div class="moHead"><b>Stops ahead</b><button class="moClose" type="button" aria-label="Close">✕</button></div><div class="nsList"></div>' +
+        '<p class="nsFine">Open hours and parking spaces are not checked. Tap a stop to add it to your route.</p>' +
+        '<div class="fFoot"><button type="button" class="nsFilters">Filters</button><button type="button" class="nsAll">All stops ›</button></div>';
+      document.body.append(shade, box);
+      const tile = document.getElementById('nextStopsTile');
+      if (tile) tile.classList.add('on');
+      renderNextStops();
+      const r = tile ? tile.getBoundingClientRect() : null;
+      if (r && r.width) {
+        box.style.left = Math.round(r.right + 10) + 'px';
+        box.style.bottom = Math.max(8, Math.round(window.innerHeight - r.bottom)) + 'px';
+        const top = window.innerHeight - parseFloat(box.style.bottom) - box.offsetHeight;
+        if (top < 8) box.style.bottom = Math.max(8, parseFloat(box.style.bottom) + top - 8) + 'px';
+      } else { box.style.left = '12px'; box.style.bottom = '90px'; }
+      shade.onclick = closeNextStops;
+      box.querySelector('.moClose').onclick = closeNextStops;
+      box.querySelector('.nsFilters').onclick = () => { closeNextStops(); openFilters(); };
+      box.querySelector('.nsAll').onclick = () => { closeNextStops(); showTab('stops'); };
+      nextStopsTimer = setInterval(renderNextStops, 4000);     // stays right as you drive
+    }
+    function closeNextStops() {
+      clearInterval(nextStopsTimer);
+      const box = document.getElementById('nextStopsCard'); if (box) box.remove();
+      const shade = document.getElementById('nextStopsShade'); if (shade) shade.remove();
+      const tile = document.getElementById('nextStopsTile'); if (tile) tile.classList.remove('on');
+    }
+
+    // ----- Spoken heads-up for the stops you picked in Filters (off until you switch it on in Settings) -----
+    function stopVoiceOn() { try { return localStorage.getItem('speakStops') === '1'; } catch (e) { return false; } }
+    function announceStopAhead(here) {
+      if (!stopVoiceOn() || voiceTalking > 0 || !visibleFilters.size) return;
+      if (nav.lastStopTalk != null && here - nav.lastStopTalk < 10 && here >= nav.lastStopTalk) return;     // at most one every 10 miles
+      for (const st of currentStops) {
+        if (st.kind === 'bridge' || st.kind === 'scale' || !filterOn(st) || st.away > 1) continue;
+        const ahead = st.mile - here, key = 'sa' + st.key;
+        if (ahead < 5 || ahead > 15 || nav.spoken[key]) continue;
+        nav.spoken[key] = true; nav.lastStopTalk = here;
+        speak(st.name + ' ahead' + (st.exit ? ' at exit ' + st.exit : '') + ', ' + Math.round(ahead) + ' miles.');
+        return;
+      }
+    }
     syncFilterUI();
     {
       let typing = null;
@@ -2512,7 +2627,7 @@
       ['🚛', 'Set up your truck', ['Open <b>Settings → My truck</b> and enter your height, weight and length.', 'Routes then stay off roads and bridges your truck can\'t use.']],
       ['🗺️', 'Find a route', ['Type where you\'re going and tap the address in the list. Then press <b>Find route</b>.', 'The orange line is your route. <b>Yellow and red</b> parts are slow traffic. Tap a gray line to switch routes.']],
       ['🔊', 'Drive with voice', ['Press the orange <b>GO</b> button. The voice calls out turns, exits, speed limit changes, low bridges and weigh stations.', '<b>Keep the app open on the screen.</b> Locking the phone or opening another app stops the voice.']],
-      ['⛽', 'Stops, and your feedback', ['The <b>Filters</b> button on the map picks which stops show: truck stops, Loves, Pilot, weigh stations and more. Tap a stop to see it and drive there.', 'Something wrong? <b>Settings → Send feedback</b> goes straight to the developer. This app is still being tested and is not 100% accurate.']]
+      ['⛽', 'Stops, and your feedback', ['While driving, the <b>fuel pump</b> button shows the next stops ahead. Tap one to add it to your route.', 'The <b>Filters</b> button picks which stops show: truck stops, Loves, Pilot, weigh stations and more.', 'Something wrong? <b>Settings → Send feedback</b> goes straight to the developer. This app is still being tested and is not 100% accurate.']]
     ];
     function showTour() {
       if (document.getElementById('tourShade')) return;
@@ -2608,12 +2723,15 @@
       const hz = document.getElementById('hazardVoiceBox');
       hz.checked = hazardVoiceOn();
       hz.addEventListener('change', () => { try { localStorage.setItem('speakHazards', hz.checked ? '1' : '0'); } catch (e) { } });
+      const sv = document.getElementById('stopVoiceBox');
+      sv.checked = stopVoiceOn();
+      sv.addEventListener('change', () => { try { localStorage.setItem('speakStops', sv.checked ? '1' : '0'); } catch (e) { } });
     }
     document.getElementById('headingUpBox').addEventListener('change', (event) => {
       try { localStorage.setItem('mapRotate', event.target.checked ? 'heading' : 'north'); } catch (e) { }
       syncRecenterTile();
     });
-    const APP_VERSION = 'v45';
+    const APP_VERSION = 'v46';
     document.getElementById('appVersion').textContent = 'Right Lane GPS ' + APP_VERSION;
 
     // ----- Saved: places you use often (the other two parts, favorites and trips, draw themselves) -----
@@ -3202,6 +3320,7 @@
         const word = finalWord(m); if (word) speak(word);
       }
       warnHazards(here, lead);
+      announceStopAhead(here);
       if (isLast && dist < 0.03) { speak('You have arrived.' + (currentRoute.arriveSide === 'ahead' ? ' Your destination is straight ahead.' : currentRoute.arriveSide ? ' Your destination is on the ' + currentRoute.arriveSide + '.' : '')); stopNav(); navNote('🏁 You have arrived.'); nav.arrived = true; }
     }
 
@@ -3467,7 +3586,7 @@
       askForDrivingNotice();
       if (!currentRoute) { say('Find a route first, then press Start driving.'); return; }
       if (!navigator.geolocation) { say('This device has no GPS access.'); return; }
-      nav.active = true; nav.startedAt = Date.now(); nav.index = 0; nav.spoken = {}; nav.speed = null; nav.spAt = 0; nav.limitSaid = null; nav.limitNew = null; nav.nextDist = null; nav.follow = true; nav.last = null; nav.offCount = 0; nav.lastTrafficCheck = Date.now();
+      nav.active = true; nav.startedAt = Date.now(); nav.index = 0; nav.spoken = {}; nav.speed = null; nav.spAt = 0; nav.limitSaid = null; nav.limitNew = null; nav.nextDist = null; nav.lastStopTalk = null; nav.follow = true; nav.last = null; nav.offCount = 0; nav.lastTrafficCheck = Date.now();
       syncRecenterTile();
       document.body.classList.add('driving');   // driving mode: big next-turn card, search card hidden
       setSheet('peek');
@@ -3762,7 +3881,7 @@
       fixArrivalSide(currentRoute, lastSearch && lastSearch.end);
       labelVias(currentRoute); renderVias();
       renderDirections();
-      nav.index = 0; nav.spoken = {}; nav.rerouting = false; nav.spAt = 0;
+      nav.index = 0; nav.spoken = {}; nav.lastStopTalk = null; nav.rerouting = false; nav.spAt = 0;
       if (nav.active) { navNote('✔ New route ready'); speak('New route ready.'); }
 
       // Draw it: the other routes in gray (tap one to switch), the chosen one in orange on top.
