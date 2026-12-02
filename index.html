@@ -382,10 +382,13 @@
     #mapUI { display: none; position: absolute; z-index: 5; pointer-events: none; }
     body.headingUp #mapUI { display: block; }
     #map { will-change: transform; }
-    /* Pins and popups are turned back the other way so they stay upright on the turned map. */
-    body.headingUp .leaflet-marker-icon { rotate: var(--unrot, 0deg); transform-origin: 50% 100%; transition: rotate .5s linear; }
-    body.headingUp .leaflet-marker-icon.leaflet-div-icon, body.headingUp .leaflet-marker-icon:not(img) { transform-origin: 50% 50%; }
-    body.headingUp .leaflet-popup { rotate: var(--unrot, 0deg); transform-origin: 50% 100%; }
+    /* Pins and popups are turned back the other way so they stay upright on the turned map. Leaflet places each one with
+       a CSS transform, and the CSS rotate property would swing that placement around (the pin ended up off the screen),
+       so the turning is done on the parts INSIDE the pin and the pop-up instead. */
+    body.headingUp .leaflet-marker-icon > * { rotate: var(--unrot, 0deg); transform-origin: 50% 50%; transition: rotate .5s linear; }
+    body.headingUp .leaflet-popup-content-wrapper { rotate: var(--unrot, 0deg); transform-origin: 50% calc(100% + 19px); }
+    body.headingUp .leaflet-popup-tip-container { rotate: var(--unrot, 0deg); transform-origin: 50% 100%; }
+    body.headingUp .leaflet-popup-close-button { display: none; }
     /* The compass: shows where north is. Tap it to switch between heading-up and north-up. */
     #compassBtn { display: none; position: absolute; z-index: 1130; right: 12px; top: calc(var(--head-h, 0px) + 12px); width: 46px; height: 46px; padding: 3px;
                   border: 0; border-radius: 50%; background: var(--card); color: var(--text); box-shadow: var(--shadow); }
@@ -2552,7 +2555,7 @@
       try { localStorage.setItem('mapRotate', event.target.checked ? 'heading' : 'north'); } catch (e) { }
       syncRecenterTile();
     });
-    const APP_VERSION = 'v43';
+    const APP_VERSION = 'v44';
     document.getElementById('appVersion').textContent = 'Right Lane GPS ' + APP_VERSION;
 
     // ----- Saved: places you use often (the other two parts, favorites and trips, draw themselves) -----
