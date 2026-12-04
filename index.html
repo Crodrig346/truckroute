@@ -183,6 +183,8 @@
     #mapOpts .moHead b { font-size: 17px; }
     #mapOpts .moClose { width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--field); color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
     #mapOpts .moPick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    #mapOpts .moPick.moThree { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    #mapOpts .moPick.moThree button { font-size: 13px; padding: 10px 4px 8px; }
     #mapOpts .moPick button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px 10px; border-radius: 12px;
       border: 2px solid var(--line); background: var(--field); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
     #mapOpts .moPick button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
@@ -309,7 +311,7 @@
     #pageClose { color: var(--muted); font-size: 20px; min-width: 52px; }
     #pageBack:active, #pageClose:active { background: var(--line); }
     @media (max-width: 899px) {
-      body[data-page="open"] #search, body[data-page="open"] #navButton, body[data-page="open"] #sheet, body[data-page="open"] #etaBar, body[data-page="open"] #speedSigns, body[data-page="open"] #stopFab, body[data-page="open"] #compassBtn { display: none !important; }
+      body[data-page="open"] #search, body[data-page="open"] #navButton, body[data-page="open"] #sheet, body[data-page="open"] #etaBar, body[data-page="open"] #speedSigns, body[data-page="open"] #stopFab, body[data-page="open"] #compassBtn, body[data-page="open"] #zoomBtns { display: none !important; }
       body.driving #page { top: var(--head-h, 0px); padding-top: 0; }      /* while driving, a menu opens BELOW the city / next-turn header, so its own ‹ Map and ✕ stay visible */
     }
     #message { font-size: 15px; font-weight: 600; }
@@ -346,6 +348,8 @@
     .chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     #stops .stop.selected { box-shadow: inset 4px 0 0 var(--accent); }
 
+    .youWrap { display: block; width: 44px; height: 44px; }
+    .youArrow { width: 44px; height: 44px; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .55)); transition: transform .4s linear; }
     /* The navigation arrow on the map (shows once a route exists, hides while driving) */
     #navButton { display: none; position: absolute; z-index: 1250; right: 12px; bottom: calc(var(--sheet-h) + 14px); width: 66px; height: 66px;
                  border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow);
@@ -428,6 +432,18 @@
     body.driving #compassBtn { display: block; }
     #compassBtn svg { width: 100%; height: 100%; }
     #compassNeedle { transform-origin: 20px 20px; }
+    /* 3D: a soft haze over the far end of the tipped map, where it fades into the distance */
+    #haze { display: none; position: absolute; z-index: 4; left: 0; right: 0; top: var(--head-h, 0px); height: 200px; pointer-events: none;
+            background: linear-gradient(to bottom, var(--bg) 0, var(--bg) 100px, color-mix(in srgb, var(--bg) 55%, transparent) 140px, transparent 200px); }
+    body.tilt3d #haze { display: block; }
+    #compassMode { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); font-size: 10px; font-weight: 800; line-height: 1; padding: 3px 7px; border-radius: 9px;
+                   background: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); pointer-events: none; }
+    /* + and - while driving: zoom in and out and stay centered on you */
+    #zoomBtns { display: none; position: absolute; z-index: 1130; right: 12px; top: calc(var(--head-h, 0px) + 82px); flex-direction: column; gap: 8px; }
+    body.driving #zoomBtns { display: flex; }
+    #zoomBtns button { width: 46px; height: 46px; border: 0; border-radius: 12px; background: var(--card); color: var(--text); box-shadow: var(--shadow);
+                       font-size: 28px; font-weight: 700; line-height: 1; padding: 0; cursor: pointer; }
+    #zoomBtns button:active { filter: brightness(.9); }
     /* The stop-driving button: a round red icon (a white square, like a "stop" button) at the bottom right of the map */
     #stopFab { display: none; position: absolute; z-index: 1300; right: 12px; bottom: calc(var(--sheet-h) + 22px); width: 54px; height: 54px;
                border: 0; border-radius: 50%; background: #dc2626; color: #fff; padding: 0; align-items: center; justify-content: center; box-shadow: var(--shadow); }
@@ -530,8 +546,10 @@
     <div id="map"></div>
     <!-- While the map is turned to follow your heading, the map's own buttons are moved here so they stay upright -->
     <div id="mapUI"></div>
-    <button id="compassBtn" title="Switch between heading-up and north-up" aria-label="Switch between heading-up and north-up map">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><g id="compassNeedle"><path d="M20 5l6 15H14z" fill="#dc2626"/><path d="M20 35l-6-15h12z" fill="#9aa4b2"/></g><text x="20" y="4.6" text-anchor="middle" font-size="7" font-weight="800" fill="currentColor">N</text></svg>
+    <div id="haze"></div>
+    <div id="zoomBtns"><button type="button" id="zoomInBtn" aria-label="Zoom in">+</button><button type="button" id="zoomOutBtn" aria-label="Zoom out">&minus;</button></div>
+    <button id="compassBtn" title="Map view: north-up, 2D or 3D" aria-label="Switch the map between north-up, 2D heading-up and 3D">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><g id="compassNeedle"><path d="M20 5l6 15H14z" fill="#dc2626"/><path d="M20 35l-6-15h12z" fill="#9aa4b2"/></g><text x="20" y="4.6" text-anchor="middle" font-size="7" font-weight="800" fill="currentColor">N</text></svg><span id="compassMode">2D</span>
     </button>
 
     <!-- The search card -->
@@ -844,16 +862,22 @@
       for (const [id, prop, light, night] of MAP_COLORS) if (gl.getLayer(id)) gl.setPaintProperty(id, prop, dark ? night : light);
       if (dark && gl.getLayer('highway-name-major')) gl.setPaintProperty('highway-name-major', 'text-halo-width', 1.6);   // outline so road names stand out
     }
-    try {
-      if (typeof streetMap.getMaplibreMap === 'function') {
-        const gl = streetMap.getMaplibreMap();
+    // The street map is built NEW each time it is put back on the map (after looking at satellite), so the tidy-up and the light /
+    // dark colors must be hooked up to each new one, not just the first. (Before this, the street map came back in light colors.)
+    function hookStreetMap() {
+      try {
+        if (typeof streetMap.getMaplibreMap !== 'function') return;
+        const gl = streetMap.getMaplibreMap(); if (!gl || gl._rlHooked) return;
+        gl._rlHooked = true;
         gl.on('style.load', () => tuneStreetStyle(gl));
         if (gl.isStyleLoaded()) tuneStreetStyle(gl);
-      }
-    } catch (e) { }
+      } catch (e) { }
+    }
+    hookStreetMap();
+    streetMap.on('add', hookStreetMap);
     function setStreetStyle(dark) {
       document.documentElement.classList.toggle('darkMap', dark);
-      try { if (typeof streetMap.getMaplibreMap === 'function') { const gl = streetMap.getMaplibreMap(); if (gl.isStyleLoaded()) paintStreetMap(gl); } } catch (e) { }
+      try { if (typeof streetMap.getMaplibreMap === 'function') { const gl = streetMap.getMaplibreMap(); if (gl && gl.isStyleLoaded()) paintStreetMap(gl); } } catch (e) { }
     }
     // Satellite pictures (free Esri World Imagery) with road and town names drawn on top. Switch with the layers button on the map.
     // NOTE: fine for testing; check Esri's terms (or switch to a paid imagery provider) before selling the app in the stores.
@@ -889,17 +913,31 @@
     // Leaflet cannot turn a map by itself, so the map's box is made larger than the screen (so the corners never show)
     // and turned with CSS. The map's own buttons are moved out of it so they stay upright. If you move or zoom the map
     // yourself, it goes back to north-up (so touch gestures behave normally) until you tap the re-center tile.
-    const rot = { on: false, shown: 0, heading: null };
-    function rotateMode() { try { return localStorage.getItem('mapRotate') === 'north' ? 'north' : 'heading'; } catch (e) { return 'heading'; } }
+    // Three views (tap the compass): 'north' = always north-up, 'heading' = 2D, facing where you are heading, 'tilt' = 3D, the same but
+    // tipped back so you see more of the road ahead (the truck sits lower on the screen).
+    const rot = { on: false, shown: 0, heading: null, tilt: false, dy: 0 };
+    const TILT_DEG = 25, TILT_PERSPECTIVE = 900;
+    function rotateMode() { try { const v = localStorage.getItem('mapRotate'); return v === 'north' ? 'north' : v === 'tilt' ? 'tilt' : 'heading'; } catch (e) { return 'heading'; } }
+    function mapTransform() {
+      return (rot.tilt ? 'translateY(' + rot.dy + 'px) perspective(' + TILT_PERSPECTIVE + 'px) rotateX(' + TILT_DEG + 'deg) ' : '') + 'rotate(' + (-rot.shown) + 'deg)';
+    }
+    function syncCompassMode() {
+      const m = rotateMode(), label = m === 'north' ? 'North' : m === 'tilt' ? '3D' : '2D', pill = document.getElementById('compassMode');
+      if (pill) pill.textContent = label;
+      const btn = document.getElementById('compassBtn');
+      if (btn) { btn.title = 'Map view: ' + label + ' (tap to change)'; btn.setAttribute('aria-label', btn.title); }
+    }
     function layoutRotatedMap() {
       const mapEl = document.getElementById('map'), ui = document.getElementById('mapUI'), app = document.getElementById('app');
       mapEl.style.cssText = '';                                              // measure the normal box first
       const b = mapEl.getBoundingClientRect(), a = app.getBoundingClientRect();
-      const D = Math.ceil(Math.hypot(b.width, b.height));                    // big enough that any turn still covers the screen
+      let D = Math.ceil(Math.hypot(b.width, b.height));                      // big enough that any turn still covers the screen
+      if (rot.tilt) D = Math.min(Math.ceil(D * 1.2), 1150);                  // 3D: a little bigger (kept small: a huge street picture is too heavy for a phone); a haze hides the far edge
+      rot.dy = rot.tilt ? Math.round(b.height * 0.12) : 0;                   // 3D: the truck sits lower, with more road ahead of it
       const cx = b.left - a.left + b.width / 2, cy = b.top - a.top + b.height / 2;
       Object.assign(mapEl.style, { position: 'absolute', inset: 'auto', margin: '0', left: (cx - D / 2) + 'px', top: (cy - D / 2) + 'px', width: D + 'px', height: D + 'px', transformOrigin: '50% 50%' });
       Object.assign(ui.style, { left: (b.left - a.left) + 'px', top: (b.top - a.top) + 'px', width: b.width + 'px', height: b.height + 'px' });
-      mapEl.style.transform = 'rotate(' + (-rot.shown) + 'deg)';
+      mapEl.style.transform = mapTransform();
       map.invalidateSize({ pan: false });
     }
     // The street map (MapLibre) inside the turning box: turned back the other way, and drawn facing the same way as you,
@@ -925,12 +963,12 @@
     function applyRotation(animate) {
       const mapEl = document.getElementById('map');
       mapEl.style.transition = animate ? 'transform .6s linear' : 'none';
-      if (rot.on) mapEl.style.transform = 'rotate(' + (-rot.shown) + 'deg)';
+      if (rot.on) mapEl.style.transform = mapTransform();
       const gl = streetMapGL();
       if (gl) {
         // the holder of the street-map picture (the plugin slides the outer box and the picture itself; this one is free)
         const holder = gl.getCanvasContainer(), outer = gl.getContainer();
-        holder.style.transformOrigin = (outer.clientWidth / 2) + 'px ' + (outer.clientHeight / 2) + 'px';
+        setHolderOrigin(gl, holder);
         holder.style.transition = animate ? 'transform .6s linear' : 'none';
         holder.style.transform = rot.on ? 'rotate(' + rot.shown + 'deg)' : '';
         turnStreetMap(gl, rot.on ? rot.shown : 0, animate ? 600 : 0);
@@ -939,22 +977,40 @@
       const needle = document.getElementById('compassNeedle');
       if (needle) needle.style.transform = 'rotate(' + (-rot.shown) + 'deg)';
     }
+    // The street picture turns around ITS OWN middle (read from the picture itself, which is right even just after the box changed size).
+    function setHolderOrigin(gl, holder) { const c = gl.getCanvas(); holder.style.transformOrigin = (c.clientWidth / 2) + 'px ' + (c.clientHeight / 2) + 'px'; }
+    // After the box changes size the street picture must be told to redraw itself over the new area.
+    function refreshStreetMap() {
+      const g = streetMapGL(); if (!g) return;
+      try { g.resize(); map.fire('move'); map.fire('moveend'); g.triggerRepaint(); setHolderOrigin(g, g.getCanvasContainer()); } catch (e) { }
+    }
     function updateRotation() {
       const mapEl = document.getElementById('map'), ui = document.getElementById('mapUI');
-      const want = nav.active && rotateMode() === 'heading' && !map.hasLayer(satelliteMap) && !!streetMapGL();
+      const want = nav.active && rotateMode() !== 'north' && (map.hasLayer(satelliteMap) || !!streetMapGL());
+      const wantTilt = want && rotateMode() === 'tilt';
       const mid = map.getCenter(), zoom = map.getZoom();                     // keep this spot in the middle of the screen
+      if (want && rot.on && rot.tilt !== wantTilt) {                        // 2D <-> 3D: the box changes size, so take it down and put it up again
+        rot.on = false; document.body.classList.remove('headingUp', 'tilt3d');
+        mapEl.appendChild(ui.querySelector('.leaflet-control-container'));
+        mapEl.style.cssText = ''; rot.shown = 0; rot.tilt = false; rot.dy = 0;
+        map.invalidateSize({ pan: false });
+        map.setView(mid, zoom, { animate: false });
+        applyRotation(false);
+      }
       if (want && !rot.on) {
-        rot.on = true; document.body.classList.add('headingUp');
+        rot.on = true; rot.tilt = wantTilt; document.body.classList.add('headingUp'); document.body.classList.toggle('tilt3d', wantTilt);
         ui.appendChild(map.getContainer().querySelector('.leaflet-control-container'));      // buttons out of the turning box
         layoutRotatedMap();
         map.setView(mid, zoom, { animate: false });
+        setTimeout(refreshStreetMap, 60); setTimeout(refreshStreetMap, 500);
       } else if (!want && rot.on) {
-        rot.on = false; document.body.classList.remove('headingUp');
+        rot.on = false; document.body.classList.remove('headingUp', 'tilt3d');
         mapEl.appendChild(ui.querySelector('.leaflet-control-container'));                  // buttons back where they were
-        mapEl.style.cssText = ''; rot.shown = 0;
+        mapEl.style.cssText = ''; rot.shown = 0; rot.tilt = false; rot.dy = 0;
         map.invalidateSize({ pan: false });
         map.setView(mid, zoom, { animate: false });
       }
+      syncCompassMode();
       if (want && rot.heading != null && nav.follow) {                      // turn the shortest way round (frozen while you look around)
         const delta = (((rot.heading - rot.shown) % 360) + 540) % 360 - 180;
         rot.shown += delta;
@@ -974,11 +1030,21 @@
       return (Math.atan2(y, x) / r + 360) % 360;
     }
     document.getElementById('compassBtn').addEventListener('click', () => {
-      try { localStorage.setItem('mapRotate', rotateMode() === 'heading' ? 'north' : 'heading'); } catch (e) { }
+      try { localStorage.setItem('mapRotate', { north: 'heading', heading: 'tilt', tilt: 'north' }[rotateMode()]); } catch (e) { }
       if (nav.active) nav.follow = true;
       syncRecenterTile();
     });
     window.addEventListener('resize', () => { if (rot.on) layoutRotatedMap(); });
+    syncCompassMode();
+    // + and - while driving: one zoom step, staying centered on the truck (the map keeps facing your way)
+    let zoomGoal = null, zoomGoalAt = 0;
+    function zoomStep(d) {
+      const base = zoomGoal != null && Date.now() - zoomGoalAt < 700 ? zoomGoal : Math.round(map.getZoom());     // quick double taps keep counting
+      const z = Math.max(3, Math.min(19, base + d)); zoomGoal = z; zoomGoalAt = Date.now();
+      if (nav.active && nav.follow && nav.last) map.setView(nav.last, z, { animate: true }); else map.setZoom(z);
+    }
+    document.getElementById('zoomInBtn').addEventListener('click', () => zoomStep(1));
+    document.getElementById('zoomOutBtn').addEventListener('click', () => zoomStep(-1));
     function recenterOnMe() {
       if (nav.active) {                                       // driving: back to following the truck
         nav.follow = true; syncRecenterTile();
@@ -1012,7 +1078,7 @@
         d._onMove = function (e) {
           if (!rot.on || (e.touches && e.touches.length > 1) || !this._startPoint) return leafletMove.call(this, e);
           const p = e.touches && e.touches.length === 1 ? e.touches[0] : e;
-          const dx = p.clientX - this._startPoint.x, dy = p.clientY - this._startPoint.y, r = rot.shown * Math.PI / 180;
+          const dx = p.clientX - this._startPoint.x, dy = (p.clientY - this._startPoint.y) / (rot.tilt ? Math.cos(TILT_DEG * Math.PI / 180) : 1), r = rot.shown * Math.PI / 180;
           this._parentScale = { x: 1, y: 1 };                     // the turned box looks bigger on screen than it is
           return leafletMove.call(this, {
             clientX: this._startPoint.x + dx * Math.cos(r) - dy * Math.sin(r),
@@ -1051,7 +1117,7 @@
       button.classList.toggle('on', on);
       button.title = on ? 'Voice guidance is ON (tap to turn off)' : 'Voice guidance is OFF (tap to turn on)';
       button.setAttribute('aria-label', button.title);
-      if (!on) { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { } voiceTalking = 0; setAudioFocus(false); }   // turning voice off stops any talking
+      if (!on) { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { } voiceTalking = 0; setAudioFocus(false); stopDuck(); }   // turning voice off stops any talking
     }
     {
       const box = document.getElementById('voiceBox');
@@ -1099,19 +1165,20 @@
     nextStopsControl.addTo(map);
     const MAP_OPTS_HTML =
       '<div class="moHead"><b>Map view</b><button class="moClose" type="button" aria-label="Close">✕</button></div>' +
-      '<div class="moPick">' +
+      '<div class="moPick moThree">' +
         '<button type="button" data-mo-map="street"><svg viewBox="0 0 56 56"><rect width="56" height="56" fill="#eceae4"/><path d="M0 38h56M20 0v56" stroke="#fff" stroke-width="7"/>' +
           '<path d="M0 14 56 46" stroke="#f6d37a" stroke-width="6"/><path d="M36 0v56" stroke="#fff" stroke-width="3"/><rect x="40" y="6" width="12" height="9" rx="2" fill="#cfe5c3"/></svg>Street</button>' +
         '<button type="button" data-mo-map="satellite"><svg viewBox="0 0 56 56"><rect width="56" height="56" fill="#3f5a3a"/><path d="M0 0h26v22H0z" fill="#56703f"/><path d="M30 30h26v26H30z" fill="#6b7f4a"/>' +
           '<path d="M0 40 56 18" stroke="#b9b3a6" stroke-width="5"/><circle cx="14" cy="44" r="6" fill="#2f4630"/><path d="M38 4h14v14H38z" fill="#8a8f84"/></svg>Satellite</button>' +
+        '<button type="button" data-mo-traffic><svg viewBox="0 0 56 56"><rect width="56" height="56" fill="#eceae4"/><path d="M0 40 22 40 34 16 56 16" fill="none" stroke="#30a46c" stroke-width="7" stroke-linejoin="round"/>' +
+          '<path d="M22 40 34 16" fill="none" stroke="#e5484d" stroke-width="7"/><path d="M34 16 44 16" fill="none" stroke="#f5c400" stroke-width="7"/></svg>Traffic</button>' +
       '</div>' +
-      '<label class="moRow"><span class="moIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="20" rx="3"/>' +
-        '<circle cx="12" cy="7" r="1.6" fill="#e5484d" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="#f5a623" stroke="none"/><circle cx="12" cy="17" r="1.6" fill="#30a46c" stroke="none"/></svg></span>' +
-        '<span class="moTxt"><b>Live traffic</b><small>Routes around slowdowns and finds faster routes while you drive</small></span>' +
-        '<span class="moSwitch"></span></label>';
+      '';
     function syncMapOpts() {
       const box = document.getElementById('mapOpts'); if (!box) return;
       const sat = map.hasLayer(satelliteMap);
+      const tb = box.querySelector('[data-mo-traffic]'), tOn = document.getElementById('trafficBox').checked;
+      tb.classList.toggle('on', tOn); tb.setAttribute('aria-pressed', tOn ? 'true' : 'false');
       box.querySelectorAll('[data-mo-map]').forEach(b => { const on = (b.dataset.moMap === 'satellite') === sat; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     }
     function openMapOpts() {
@@ -1120,8 +1187,6 @@
       const shade = document.createElement('div'); shade.id = 'mapOptsShade';
       const box = document.createElement('div'); box.id = 'mapOpts'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Map view');
       box.innerHTML = MAP_OPTS_HTML;
-      box.querySelector('.moSwitch').appendChild(document.getElementById('trafficBox'));        // the one real Live traffic switch
-      box.querySelector('.moSwitch').appendChild(document.createElement('span'));
       document.body.append(shade, box);
       document.getElementById('mapOptsTile').classList.add('on');                              // the button lights up while the card is open
       const r = document.getElementById('mapOptsTile').getBoundingClientRect();              // pops out beside the button
@@ -1132,12 +1197,14 @@
       shade.onclick = closeMapOpts;
       box.querySelector('.moClose').onclick = closeMapOpts;
       box.querySelectorAll('[data-mo-map]').forEach(b => { b.onclick = () => { setBaseMap(b.dataset.moMap); syncAppSettings(); syncMapOpts(); }; });
+      box.querySelector('[data-mo-traffic]').onclick = () => {        // Live traffic: the same hidden switch the rest of the app already listens to
+        const tbx = document.getElementById('trafficBox'); tbx.checked = !tbx.checked; tbx.dispatchEvent(new Event('change', { bubbles: true })); syncMapOpts(); syncAppSettings();
+      };
       syncMapOpts();
       if (isPhone() && !hist.opts) { histPush('opts'); hist.opts = true; }                    // phone Back closes the card
     }
     function closeMapOptsUI() {
       const box = document.getElementById('mapOpts'); if (!box) return;
-      document.getElementById('trafficHome').appendChild(document.getElementById('trafficBox'));  // the switch goes back to its hidden home
       document.getElementById('mapOptsTile').classList.remove('on');
       box.remove(); const shade = document.getElementById('mapOptsShade'); if (shade) shade.remove();
     }
@@ -2632,7 +2699,7 @@
     // ----- The quick tour: four short screens, shown once (and again from Settings > About > How to use) -----
     const TOUR = [
       ['🚛', 'Set up your truck', ['Open <b>Settings → My truck</b> and enter your height, weight and length.', 'Routes then stay off roads and bridges your truck can\'t use.']],
-      ['🗺️', 'Find a route', ['Type where you\'re going and tap the address in the list. Then press <b>Find route</b>.', 'The orange line is your route. <b>Yellow and red</b> parts are slow traffic. Tap a gray line to switch routes.']],
+      ['🗺️', 'Find a route', ['Type where you\'re going and tap the address in the list. Then press <b>Find route</b>.', 'The blue line is your route. <b>Yellow and red</b> parts are slow traffic. Tap a gray line to switch routes.']],
       ['🔊', 'Drive with voice', ['Press the orange <b>GO</b> button. The voice calls out turns, exits, speed limit changes, low bridges and weigh stations.', '<b>Keep the app open on the screen.</b> Locking the phone or opening another app stops the voice.']],
       ['⛽', 'Stops, and your feedback', ['While driving, the <b>fuel pump</b> button shows the next stops ahead. Tap one to add it to your route.', 'The <b>Filters</b> button picks which stops show: truck stops, Loves, Pilot, weigh stations and more.', 'Something wrong? <b>Settings → Send feedback</b> goes straight to the developer. This app is still being tested and is not 100% accurate.']]
     ];
@@ -2714,7 +2781,7 @@
       document.querySelectorAll('[data-theme-pick]').forEach(b => b.classList.toggle('on', (b.dataset.themePick === 'dark') === dark));
       const sat = map.hasLayer(satelliteMap);
       document.querySelectorAll('[data-map-pick]').forEach(b => b.classList.toggle('on', (b.dataset.mapPick === 'satellite') === sat));
-      document.getElementById('headingUpBox').checked = rotateMode() === 'heading';
+      document.getElementById('headingUpBox').checked = rotateMode() !== 'north';
     }
     document.querySelectorAll('[data-theme-pick]').forEach(b => { b.onclick = () => { applyTheme(b.dataset.themePick); syncAppSettings(); }; });
     document.querySelectorAll('[data-map-pick]').forEach(b => { b.onclick = () => { setBaseMap(b.dataset.mapPick); syncAppSettings(); }; });
@@ -2728,7 +2795,7 @@
     const WARNINGS = [
       { id: 'turns', key: 'speakTurns', def: true, icon: '↪️', label: 'Turn directions (1 mile, 500 feet, and a "now" call at highway speed)' },
       { id: 'lanes', key: 'speakLanes', def: true, icon: '🛣️', label: 'Which side an exit is on, and which lane to be in' },
-      { id: 'limits', key: 'speakLimits', def: true, icon: '🚦', label: 'Speed limit changes' },
+      { id: 'limits', key: 'speakLimits', def: true, icon: '🚦', label: 'Speed limit decreases ahead' },
       { id: 'bridges', key: 'speakBridges', def: true, icon: '🌉', label: 'Low bridges lower than your truck' },
       { id: 'scales', key: 'speakScales', def: true, icon: '⚖️', label: 'Weigh stations ahead' },
       { id: 'rail', key: 'speakRail', def: true, icon: '🚂', label: 'Railroad crossings on your route' },
@@ -2761,10 +2828,10 @@
       window.refreshWarnSummary = summary; summary();
     }
     document.getElementById('headingUpBox').addEventListener('change', (event) => {
-      try { localStorage.setItem('mapRotate', event.target.checked ? 'heading' : 'north'); } catch (e) { }
+      try { localStorage.setItem('mapRotate', event.target.checked ? (rotateMode() === 'tilt' ? 'tilt' : 'heading') : 'north'); } catch (e) { }
       syncRecenterTile();
     });
-    const APP_VERSION = 'v47';
+    const APP_VERSION = 'v48';
     document.getElementById('appVersion').textContent = 'Right Lane GPS ' + APP_VERSION;
 
     // ----- Saved: places you use often (the other two parts, favorites and trips, draw themselves) -----
@@ -3152,7 +3219,7 @@
     // Leaving the app or coming back: forget any prompt that was cut off (so the next one asks the phone again to turn other
     // sound down), give the sound back to music, and wake the app's sound up again on return.
     function resetVoice() {
-      voiceTalking = 0; setAudioFocus(false);
+      voiceTalking = 0; setAudioFocus(false); stopDuck();
       try { if (window.speechSynthesis) { window.speechSynthesis.cancel(); if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } } catch (e) { }
     }
     document.addEventListener('visibilitychange', () => {
@@ -3169,9 +3236,9 @@
     var duckPlayer = null, duckClips = {};
     // A sound file made right here: the two-note chime, then silence. Kept under 5 seconds, because Android treats a sound
     // that short as a notification and turns other apps down (instead of pausing them, as it does for music).
-    function duckClip(seconds) {
-      const sec = Math.min(4.6, Math.max(1.5, Math.ceil(seconds * 2) / 2));
-      if (duckClips[sec]) return duckClips[sec];
+    function duckClip(seconds, quiet) {
+      const sec = Math.min(4.6, Math.max(1.5, Math.ceil(seconds * 2) / 2)), key = sec + (quiet ? 'q' : '');
+      if (duckClips[key]) return duckClips[key];
       const rate = 22050, n = Math.round(sec * rate), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
       const text = (at, str) => { for (let i = 0; i < str.length; i++) v.setUint8(at + i, str.charCodeAt(i)); };
       text(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); text(8, 'WAVE'); text(12, 'fmt '); v.setUint32(16, 16, true);
@@ -3181,21 +3248,27 @@
         const t = i / rate; let x = 0;
         for (const [hz, from] of [[988, 0.02], [740, 0.18]]) {
           const u = t - from;
-          if (u >= 0 && u < 0.15) x += Math.sin(2 * Math.PI * hz * u) * Math.min(1, u / 0.02) * Math.exp(-u * 18);
+          if (!quiet && u >= 0 && u < 0.15) x += Math.sin(2 * Math.PI * hz * u) * Math.min(1, u / 0.02) * Math.exp(-u * 18);
         }
         v.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, x * 0.8)) * 32767), true);
       }
-      return (duckClips[sec] = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
+      return (duckClips[key] = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
     }
     async function playDuckClip(text) {            // true if the clip started (it plays the chime itself)
       try {
-        if (!duckPlayer) duckPlayer = new Audio();
-        duckPlayer.src = duckClip(0.9 + text.length / 13);              // about how long the voice will talk
+        if (!duckPlayer) {
+          duckPlayer = new Audio();
+          duckPlayer.onended = () => {                                   // the clip ran out but the voice is still talking: keep the music down
+            if (voiceTalking > 0) { try { duckPlayer.src = duckClip(4.6, true); duckPlayer.play().catch(() => { }); } catch (e) { } }
+          };
+        }
+        duckPlayer.src = duckClip(1.4 + text.length / 11);              // the chime and a little longer than the voice should take
         duckPlayer.volume = 1;
         await Promise.race([duckPlayer.play(), new Promise((ok, no) => setTimeout(() => no(new Error('slow')), 700))]);
         return true;
       } catch (e) { return false; }
     }
+    function stopDuck() { try { if (duckPlayer) duckPlayer.pause(); } catch (e) { } }       // the voice is done: let the music come back now
     function chime() {                            // about a third of a second: a high note then a lower one
       if (!voiceAudio || voiceAudio.state !== 'running') return 0;
       try {
@@ -3219,10 +3292,18 @@
         if (voiceTalking === 0) setAudioFocus(false);     // a fresh "turn other sound down" request every time, not a stale one
         voiceTalking++; setAudioFocus(true);              // ask the phone to turn other sound down first
         let finished = false;
-        const done = () => { if (finished) return; finished = true; if (--voiceTalking <= 0) { voiceTalking = 0; setAudioFocus(false); } };
-        setTimeout(done, 4000 + text.length * 90);        // safety: some phones never say a cut-off prompt "finished"
+        let safety = null;
+        const done = () => { if (finished) return; finished = true; clearTimeout(safety); if (--voiceTalking <= 0) { voiceTalking = 0; setAudioFocus(false); stopDuck(); } };
+        // Safety net for phones that never say "finished". It counts from when the voice STARTS and, while the phone still reports
+        // talking, it waits longer, so the music never comes back in the middle of a sentence.
+        const arm = (ms, left) => { clearTimeout(safety); safety = setTimeout(() => {
+          const busy = (() => { try { return window.speechSynthesis.speaking || window.speechSynthesis.pending; } catch (e) { return false; } })();
+          if (busy && left > 0) arm(1500, left - 1); else done();
+        }, ms); };
+        arm(6000 + text.length * 100, 12);
         const u = new SpeechSynthesisUtterance(text);
         u.volume = 1; u.rate = 0.95;                      // full volume, a touch slower so it is clear over road noise
+        u.onstart = () => arm(3000 + text.length * 100, 12);
         u.onend = done; u.onerror = done;
         if (voiceAudio && voiceAudio.state !== 'running') {        // the phone paused the app's sound: wake it (briefly) first
           try { await Promise.race([voiceAudio.resume(), new Promise(r => setTimeout(r, 400))]); } catch (e) { }
@@ -3295,8 +3376,13 @@
 
       // Show your position on the map.
       const firstFix = !youMarker;
-      if (firstFix) youMarker = L.circleMarker([lat, lon], { radius: 9, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 }).addTo(map);
+      // Your position while driving: a blue arrow pointing the way you are heading (straight up when the map is turned to face you).
+      if (firstFix) youMarker = L.marker([lat, lon], { interactive: false, keyboard: false, zIndexOffset: 2000,
+        icon: L.divIcon({ className: '', iconSize: [44, 44], iconAnchor: [22, 22],
+          html: '<span class="youWrap"><svg class="youArrow" viewBox="0 0 32 32"><path d="M16 2.5 28 29 16 22.5 4 29Z" fill="#1d5fe0" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg></span>' }) }).addTo(map);
       youMarker.setLatLng([lat, lon]);
+      { const el = youMarker.getElement(), svg = el && el.querySelector('.youArrow');
+        if (svg) svg.style.transform = 'rotate(' + (rot.on ? 0 : (rot.heading || 0)) + 'deg)'; }
       nav.last = [lat, lon]; nav.lastFixAt = Date.now();    // remembered so the re-center tile knows where you are
       if (Date.now() - (nav.savedAt || 0) > 60000) { nav.savedAt = Date.now(); rememberTrip(); }      // "still driving" stamp, about once a minute
       // The map follows the truck only until you move or zoom it yourself. Then it stays exactly where you put it,
@@ -3974,7 +4060,7 @@
       nav.index = 0; nav.spoken = {}; nav.lastStopTalk = null; nav.lastBridgeTalk = null; nav.limitAnnI = null; nav.limitAnnounced = null; nav.rerouting = false; nav.spAt = 0;
       if (nav.active) { navNote('✔ New route ready'); speak('New route ready.'); }
 
-      // Draw it: the other routes in gray (tap one to switch), the chosen one in orange on top.
+      // Draw it: the other routes in gray (tap one to switch), the chosen one in blue on top.
       routeStuff.clearLayers();
       previewLayer.clearLayers(); previewMarkers.start = previewMarkers.end = null;   // the route's own Start/End pins replace the preview pins
       routeChoices.forEach((other, j) => {
@@ -3984,9 +4070,9 @@
       // A thin outline under the route (dark in dark mode, white in light mode) so it stands out from yellow highways and white roads.
       const darkNow = document.documentElement.getAttribute('data-theme') === 'dark';
       const casingLine = L.polyline(path, { color: darkNow ? '#10141b' : '#ffffff', weight: 11, opacity: 0.92 }).addTo(routeStuff);
-      const mainLine = L.polyline(path, { color: '#e07b00', weight: 7 }).addTo(routeStuff);
+      const mainLine = L.polyline(path, { color: '#1a6ee0', weight: 7 }).addTo(routeStuff);
       // Slow traffic: the stretches where traffic is moving well below normal are drawn on top in yellow (slow), red (heavy) and
-      // dark red (crawling). Clear road keeps the plain orange.
+      // dark red (crawling). Clear road keeps the plain blue.
       const jamLines = [];
       { const j = choice.jams || [];
         for (let k = 0; k < j.length; k++) {
@@ -4698,19 +4784,20 @@
         let end = k + 1; while (end < list.length && list[end].mph === e.mph) end++;
         const endIndex = end < list.length ? list[end].i : along.length - 1;
         if (along[endIndex] - along[e.i] < 0.1) continue;
+        if (e.mph > prev) { prev = e.mph; continue; }                      // only decreases matter: a rise is skipped
         return { mph: e.mph, truck: !!e.truck, from: prev, ahead: along[e.i] - along[Math.min(index, along.length - 1)], i: e.i };
       }
       return null;
     }
-    // Same warning distance as turns and exits: about 500 feet ahead (1000 feet above 55 mph), a little earlier at speed.
+    // Only decreases are announced, as "Speed limit change ahead.", about 1000 feet ahead (1500 feet above 55 mph), a little earlier at speed.
     function announceLimitAhead() {
       if (!speakLimitsOn() || voiceTalking > 0) return;
       const ch = nextLimitChange(nav.index); if (!ch) return;
       const lead = Math.min(0.06, (nav.speed || 0) * 2.5), fast = (nav.speed || 0) * 3600 > 55;
-      const NEAR_FT = fast ? 1000 : 500;
+      const NEAR_FT = fast ? 1500 : 1000;
       if (ch.ahead > NEAR_FT / 5280 + lead || ch.ahead < 0.02 || nav.limitAnnI === ch.i) return;
       nav.limitAnnI = ch.i; nav.limitAnnounced = ch.mph;
-      speak((ch.truck ? 'Truck speed limit ' : 'Speed limit ') + (ch.mph < ch.from ? 'drops to ' : 'rises to ') + ch.mph + ' in ' + NEAR_FT + ' feet.');
+      speak('Speed limit change ahead.');
     }
     function announceLimitChange(limit) {
       if (!nav.active || !currentRoute || !limit) return;
@@ -4723,9 +4810,9 @@
       if (held < 0.04) return;                                                                      // wait a few seconds: is it a blip?
       if (held > 0.4) { nav.limitSaid = limit; nav.limitNew = null; return; }                      // too late to be useful: just remember it
       if (voiceTalking > 0) return;                                                                 // a prompt is being spoken: try again next reading
-      nav.limitSaid = limit; nav.limitNew = null;
+      const was = nav.limitSaid; nav.limitSaid = limit; nav.limitNew = null;
       if (nav.limitAnnounced === limit) { nav.limitAnnounced = null; return; }                      // already said ahead of time
-      if (speakLimitsOn()) speak((truckLimitAt(nav.index) ? 'Truck speed limit ' : 'Speed limit ') + limit + '.');
+      if (limit < was && speakLimitsOn()) speak('Speed limit change.');                              // a decrease the ahead call missed
     }
 
     // ---------- Show my location when the app opens ----------
