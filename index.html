@@ -503,6 +503,7 @@
        color of the text around them, so they work in light and dark mode. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/></symbol>
       <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
       <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11v9H2z"/><path d="M13 9h4.5l3.5 3.5V15h-8z"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/></symbol>
       <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h13"/><path d="M7 8h5"/><path d="M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/></symbol>
@@ -658,6 +659,7 @@
           <!-- The Settings menu: a short list. Each line opens its own small page (with "‹ Settings" to come back). -->
           <div id="setMenu">
             <button class="setItem" data-sub="setTruck"><svg class="ic"><use href="#i-truck"/></svg><span><b>My truck</b><small id="sumTruck"></small></span><i>›</i></button>
+            <button class="setItem" data-sub="setWarn"><svg class="ic"><use href="#i-bell"/></svg><span><b>Warnings</b><small id="sumWarn"></small></span><i>›</i></button>
             <button class="setItem" data-sub="setRoute"><svg class="ic"><use href="#i-route"/></svg><span><b>Route options</b><small id="sumRoute"></small></span><i>›</i></button>
             <button class="setItem" data-sub="setApp"><svg class="ic"><use href="#i-contrast"/></svg><span><b>App settings</b><small id="sumApp"></small></span><i>›</i></button>
             <button class="setItem" data-sub="setFeedback"><svg class="ic"><use href="#i-chat"/></svg><span><b>Send feedback</b><small>Report a problem or share an idea</small></span><i>›</i></button>
@@ -677,6 +679,13 @@
               <small class="wide hint">Top speed: if your truck is governed, enter it so arrival times are right. Leave blank for none.</small>
               <label class="check wide"><input id="hazmatBox" type="checkbox"> Hazmat load</label>
             </div>
+          </section>
+
+          <section class="setSub" id="setWarn" hidden>
+            <button class="subBack">‹ Settings</button>
+            <h3>Warnings</h3>
+            <small class="hint">Choose what the voice tells you while you drive. These need <b>Voice guidance</b> turned on in App settings.</small>
+            <div id="warnList"></div>
           </section>
 
           <section class="setSub" id="setRoute" hidden>
@@ -704,9 +713,6 @@
             <div class="setRow"><span>Map</span>
               <span class="seg"><button data-map-pick="street">Street</button><button data-map-pick="satellite">Satellite</button></span></div>
             <label class="check setRow"><span>🔊 Voice guidance while driving</span><input type="checkbox" id="voiceBox"></label>
-            <label class="check setRow"><span>🚦 Announce speed limit changes (needs voice guidance)</span><input type="checkbox" id="limitVoiceBox"></label>
-            <label class="check setRow"><span>⚠ Warn about low clearances and weigh stations ahead (needs voice guidance)</span><input type="checkbox" id="hazardVoiceBox"></label>
-            <label class="check setRow"><span>⛽ Announce stops ahead that match your Filters (needs voice guidance)</span><input type="checkbox" id="stopVoiceBox"></label>
             <label class="check setRow" id="duckRow" hidden><span>🎵 Lower music while giving directions (Android test)</span><input type="checkbox" id="duckBox"></label>
             <label class="check setRow"><span>Turn the map to face where you are heading</span><input type="checkbox" id="headingUpBox"></label>
           </section>
@@ -2030,7 +2036,7 @@
     }
 
     // ----- Spoken heads-up for the stops you picked in Filters (off until you switch it on in Settings) -----
-    function stopVoiceOn() { try { return localStorage.getItem('speakStops') === '1'; } catch (e) { return false; } }
+    function stopVoiceOn() { return warnOn('stops'); }
     function announceStopAhead(here) {
       if (!stopVoiceOn() || voiceTalking > 0 || !visibleFilters.size) return;
       if (nav.lastStopTalk != null && here - nav.lastStopTalk < 10 && here >= nav.lastStopTalk) return;     // at most one every 10 miles
@@ -2141,6 +2147,7 @@
       }
       redrawStops = () => { draw(true); updateFuelLine(); };   // lets price changes refresh the list later
       draw(true);   // final version of the list
+      loadCrossings(path).catch(() => { });       // railroad crossings along the route, for the spoken warning (in the background)
       renderPlan(); // now that we know the stops, suggest where to take each break
       updateFuelLine();
 
@@ -2686,6 +2693,7 @@
     // The one-line summaries under each Settings line, e.g. "13.5 ft · 80,000 lbs · 70 ft"
     function refreshSettingsSummary() {
       const v = id => document.getElementById(id);
+      if (window.refreshWarnSummary) window.refreshWarnSummary();
       v('sumTruck').textContent = v('heightBox').value + ' ft high · ' + Number(v('weightBox').value || 0).toLocaleString() + ' lbs · ' + v('lengthBox').value + ' ft long' +
         (v('hazmatBox').checked ? ' · hazmat' : '') + (Number(v('maxSpeedBox').value) ? ' · top ' + v('maxSpeedBox').value + ' mph' : '');
       const sel = id => v(id).options[v(id).selectedIndex].text.replace(/ \(.*\)/, '').toLowerCase();
@@ -2716,22 +2724,47 @@
       box.checked = duckOn();
       box.addEventListener('change', () => { try { localStorage.setItem('androidDuck', box.checked ? '1' : '0'); } catch (e) { } });
     }
+    // ----- Warnings: everything the voice says besides "Recalculating" and "You have arrived", each with its own switch -----
+    const WARNINGS = [
+      { id: 'turns', key: 'speakTurns', def: true, icon: '↪️', label: 'Turn directions (1 mile, 500 feet, and a "now" call at highway speed)' },
+      { id: 'lanes', key: 'speakLanes', def: true, icon: '🛣️', label: 'Which side an exit is on, and which lane to be in' },
+      { id: 'limits', key: 'speakLimits', def: true, icon: '🚦', label: 'Speed limit changes' },
+      { id: 'bridges', key: 'speakBridges', def: true, icon: '🌉', label: 'Low bridges lower than your truck' },
+      { id: 'scales', key: 'speakScales', def: true, icon: '⚖️', label: 'Weigh stations ahead' },
+      { id: 'rail', key: 'speakRail', def: true, icon: '🚂', label: 'Railroad crossings on your route' },
+      { id: 'stops', key: 'speakStops', def: false, icon: '⛽', label: 'Stops ahead that match your Filters' }
+    ];
+    function warnOn(id) {
+      const w = WARNINGS.find(x => x.id === id);
+      try {
+        const v = localStorage.getItem(w.key);
+        if (v === '1') return true;
+        if (v === '0') return false;
+        if ((id === 'bridges' || id === 'scales') && localStorage.getItem('speakHazards') === '0') return false;     // the older single switch
+      } catch (e) { }
+      return w.def;
+    }
     {
-      const box = document.getElementById('limitVoiceBox');
-      box.checked = speakLimitsOn();
-      box.addEventListener('change', () => { try { localStorage.setItem('speakLimits', box.checked ? '1' : '0'); } catch (e) { } });
-      const hz = document.getElementById('hazardVoiceBox');
-      hz.checked = hazardVoiceOn();
-      hz.addEventListener('change', () => { try { localStorage.setItem('speakHazards', hz.checked ? '1' : '0'); } catch (e) { } });
-      const sv = document.getElementById('stopVoiceBox');
-      sv.checked = stopVoiceOn();
-      sv.addEventListener('change', () => { try { localStorage.setItem('speakStops', sv.checked ? '1' : '0'); } catch (e) { } });
+      const list = document.getElementById('warnList');
+      const summary = () => { document.getElementById('sumWarn').textContent = WARNINGS.filter(w => warnOn(w.id)).length + ' of ' + WARNINGS.length + ' on'; };
+      for (const w of WARNINGS) {
+        const label = document.createElement('label'); label.className = 'check setRow';
+        const text = document.createElement('span'); text.textContent = w.icon + ' ' + w.label;
+        const box = document.createElement('input'); box.type = 'checkbox'; box.id = 'warn_' + w.id; box.checked = warnOn(w.id);
+        box.addEventListener('change', () => {
+          try { localStorage.setItem(w.key, box.checked ? '1' : '0'); } catch (e) { }
+          summary();
+          if (w.id === 'rail' && box.checked) loadCrossingsForRoute();
+        });
+        label.append(text, box); list.appendChild(label);
+      }
+      window.refreshWarnSummary = summary; summary();
     }
     document.getElementById('headingUpBox').addEventListener('change', (event) => {
       try { localStorage.setItem('mapRotate', event.target.checked ? 'heading' : 'north'); } catch (e) { }
       syncRecenterTile();
     });
-    const APP_VERSION = 'v46';
+    const APP_VERSION = 'v47';
     document.getElementById('appVersion').textContent = 'Right Lane GPS ' + APP_VERSION;
 
     // ----- Saved: places you use often (the other two parts, favorites and trips, draw themselves) -----
@@ -3309,28 +3342,30 @@
       const longStretch = j > 0 && maneuvers[j - 1].length >= 1.2;
       const isRealTurn = isLast || !/^(continue|head|keep straight|go straight|drive)\b/i.test(String(m.instruction || '').trim());
       if (!isRealTurn) { spoken[j + 'far'] = spoken[j + 'near'] = true; }        // nothing to say for "Continue on ..."
-      if (dist <= 1.0 + lead && dist >= 0.7 && longStretch && !spoken[j + 'far']) { spoken[j + 'far'] = true; speak('In one mile, ' + lowerFirst(spokenPrompt(m, pre, false))); }
+      if (dist <= 1.0 + lead && dist >= 0.7 && longStretch && !spoken[j + 'far']) { spoken[j + 'far'] = true; speakTurn('In one mile, ' + lowerFirst(spokenPrompt(m, pre, false))); }
       if (dist <= NEAR + lead && !spoken[j + 'near']) {
         spoken[j + 'far'] = spoken[j + 'near'] = true; spoken[j + 'nearDist'] = dist;
-        speak(dist >= 0.05 ? 'In ' + NEAR_FT + ' feet, ' + lowerFirst(spokenPrompt(m, pre, true)) : spokenPrompt(m, pre, true));          // very close already: just say it
+        speakTurn(dist >= 0.05 ? 'In ' + NEAR_FT + ' feet, ' + lowerFirst(spokenPrompt(m, pre, true)) : spokenPrompt(m, pre, true));          // very close already: just say it
       }
       // At highway speed the 1000-foot call comes about 15 seconds before the turn: a short "now" call right at the turn.
       if (isRealTurn && !isLast && spoken[j + 'near'] && !spoken[j + 'now'] && dist <= 0.05 + lead && (spoken[j + 'nearDist'] - dist) > 0.1) {
         spoken[j + 'now'] = true;
-        const word = finalWord(m); if (word) speak(word);
+        const word = finalWord(m); if (word) speakTurn(word);
       }
       warnHazards(here, lead);
+      warnRail(here, lead);
       announceStopAhead(here);
       if (isLast && dist < 0.03) { speak('You have arrived.' + (currentRoute.arriveSide === 'ahead' ? ' Your destination is straight ahead.' : currentRoute.arriveSide ? ' Your destination is on the ' + currentRoute.arriveSide + '.' : '')); stopNav(); navNote('🏁 You have arrived.'); nav.arrived = true; }
     }
 
     // ----- Wording of the voice prompts -----
+    function speakTurn(text) { if (warnOn('turns')) speak(text); }
     function turnSide(m) { if (m.dir === 'left' || m.dir === 'right') return m.dir; const x = String(m.instruction || '').match(/\b(left|right)\b/i); return x ? x[1].toLowerCase() : null; }
     function isExitStep(m) { const t = String(m.instruction || ''); return /\bexit\b/i.test(t) && !/roundabout|traffic circle|rotary|\b(1st|2nd|3rd|[4-9]th)\b/i.test(t); }
     // The spoken sentence for a turn: exits also say which side they are on, and the last call before an exit says which lane.
     function spokenPrompt(m, pre, last) {
       let text = String(pre || '').replace(/[.\s]+$/, '');
-      if (isExitStep(m)) {
+      if (isExitStep(m) && warnOn('lanes')) {
         const side = turnSide(m);
         if (side && !new RegExp('\\b' + side + '\\b', 'i').test(text)) {
           const withNumber = /\bexit\s+\d+[A-Za-z]?/i;
@@ -3352,7 +3387,7 @@
     }
 
     // ----- Warnings ahead: low bridges and weigh stations, spoken (the stops list already knows where they are) -----
-    function hazardVoiceOn() { try { return localStorage.getItem('speakHazards') !== '0'; } catch (e) { return true; } }
+    function hazardVoiceOn() { return warnOn('bridges') || warnOn('scales'); }
     function spokenFeet(meters) { const inches = Math.round(meters * 39.3701), ft = Math.floor(inches / 12), rest = inches % 12; return ft + ' feet' + (rest ? ' ' + rest + (rest === 1 ? ' inch' : ' inches') : ''); }
     function warnHazards(here, lead) {
       if (!hazardVoiceOn() || voiceTalking > 0 || !currentStops.length) return;       // a turn prompt is talking: try again on the next reading
@@ -3363,15 +3398,70 @@
         if (ahead < 0.03 || ahead > 2.1 + lead) continue;
         const key = 'hz' + s.key, said = nav.spoken;
         if (s.kind === 'scale') {
-          if (s.away > 0.6 || said[key + 'a']) continue;
+          if (s.away > 0.6 || said[key + 'a'] || !warnOn('scales')) continue;
           said[key + 'a'] = true;
           speak('Weigh station ahead in ' + (ahead > 1.5 ? '2 miles' : ahead > 0.75 ? 'one mile' : 'half a mile') + '.');
           return;
         }
-        const low = s.clearance < truckM, size = spokenFeet(s.clearance);
-        if (low && ahead <= 1 + lead && !said[key + 'a']) { said[key + 'a'] = true; speak('Warning. Low clearance ahead in ' + (ahead > 0.75 ? 'one mile' : 'half a mile') + '. ' + size + ', lower than your truck.'); return; }
-        if (low && ahead <= 0.25 + lead && !said[key + 'b']) { said[key + 'a'] = said[key + 'b'] = true; speak('Low clearance ahead. ' + size + '.'); return; }
-        if (!low && ahead <= 0.5 + lead && !said[key + 'a']) { said[key + 'a'] = true; speak('Tight clearance ahead. ' + size + '.'); return; }
+        // Bridges: only ones LOWER than your truck and right on your road are spoken (tight ones stay on the stops list).
+        // One warning covers every low bridge in the next couple of miles, and never more than one warning every 3 miles.
+        if (s.clearance >= truckM || s.away > 0.05 || said[key + 'a'] || ahead > 1 + lead || !warnOn('bridges')) continue;
+        const group = currentStops.filter(x => x.kind === 'bridge' && x.clearance < truckM && x.away <= 0.05 && x.mile - here > 0.03 && x.mile - here <= 2.1 + lead);
+        group.forEach(x => { said['hz' + x.key + 'a'] = true; });
+        if (nav.lastBridgeTalk != null && here >= nav.lastBridgeTalk && here - nav.lastBridgeTalk < 3) return;
+        nav.lastBridgeTalk = here;
+        const lowest = Math.min(...group.map(x => x.clearance));
+        speak('Warning. ' + (group.length > 1 ? group.length + ' low clearances' : 'Low clearance') + ' ahead in ' + (ahead > 0.75 ? 'one mile' : 'half a mile') + '. ' + spokenFeet(lowest) + ', lower than your truck.');
+        return;
+      }
+    }
+
+    // ----- Railroad crossings: found along the route from the free map data, spoken when one is a quarter mile or so ahead -----
+    let crossingsFound = [], crossingsFor = null;
+    async function loadCrossings(path) {
+      if (!warnOn('rail') || !path || path.length < 2 || crossingsFor === path) return;
+      crossingsFor = path; crossingsFound = [];
+      const mine = path, sections = [];
+      let current = [path[0]], sectionMiles = 0;
+      for (let i = 1; i < path.length; i++) {
+        current.push(path[i]); sectionMiles += miles(path[i - 1], path[i]);
+        if (sectionMiles >= 60) { sections.push(current); current = [path[i]]; sectionMiles = 0; }
+      }
+      if (current.length > 1) sections.push(current);
+      for (const section of sections) {
+        if (crossingsFor !== mine) return;                                    // a newer route took over
+        const line = simplify(section, 20).map(p => p[0].toFixed(4) + ',' + p[1].toFixed(4)).join(',');
+        try {
+          const items = await askOverpass('[out:json][timeout:60];node[railway=level_crossing](around:80,' + line + ');out tags center 400;');
+          for (const it of items) if (it.lat != null) crossingsFound.push({ lat: it.lat, lon: it.lon });
+        } catch (e) { /* optional extra: fine if the free service is busy */ }
+      }
+    }
+    function loadCrossingsForRoute() { if (stopsBase.path.length) { crossingsFor = null; loadCrossings(stopsBase.path).catch(() => { }); } }
+    // Where along the current route each crossing is (only ones right on your road; tracks side by side count as one).
+    function crossingsOnRoute() {
+      const r = currentRoute; if (!r) return [];
+      if (r._rail && r._railN === crossingsFound.length) return r._rail;
+      const found = [];
+      for (const c of crossingsFound) {
+        let best = Infinity, at = 0;
+        for (let i = 0; i < r.path.length; i += 2) { const d = Math.abs(r.path[i][0] - c.lat) + Math.abs(r.path[i][1] - c.lon); if (d < best) { best = d; at = i; } }
+        if (awayFromRoute(r.path, at, c.lat, c.lon) <= 0.04) found.push(r.along[at]);
+      }
+      found.sort((a, b) => a - b);
+      const merged = []; for (const m of found) if (!merged.length || m - merged[merged.length - 1] > 0.1) merged.push(m);
+      r._rail = merged; r._railN = crossingsFound.length;
+      return merged;
+    }
+    function warnRail(here, lead) {
+      if (!warnOn('rail') || voiceTalking > 0 || !crossingsFound.length) return;
+      const list = crossingsOnRoute();
+      for (let k = 0; k < list.length; k++) {
+        const ahead = list[k] - here;
+        if (ahead < 0.04 || ahead > 0.4 + lead || nav.spoken['rl' + k]) continue;
+        nav.spoken['rl' + k] = true;
+        speak('Railroad crossing ahead.');
+        return;
       }
     }
 
@@ -3586,7 +3676,7 @@
       askForDrivingNotice();
       if (!currentRoute) { say('Find a route first, then press Start driving.'); return; }
       if (!navigator.geolocation) { say('This device has no GPS access.'); return; }
-      nav.active = true; nav.startedAt = Date.now(); nav.index = 0; nav.spoken = {}; nav.speed = null; nav.spAt = 0; nav.limitSaid = null; nav.limitNew = null; nav.nextDist = null; nav.lastStopTalk = null; nav.follow = true; nav.last = null; nav.offCount = 0; nav.lastTrafficCheck = Date.now();
+      nav.active = true; nav.startedAt = Date.now(); nav.index = 0; nav.spoken = {}; nav.speed = null; nav.spAt = 0; nav.limitSaid = null; nav.limitNew = null; nav.limitAnnI = null; nav.limitAnnounced = null; nav.nextDist = null; nav.lastStopTalk = null; nav.lastBridgeTalk = null; nav.follow = true; nav.last = null; nav.offCount = 0; nav.lastTrafficCheck = Date.now();
       syncRecenterTile();
       document.body.classList.add('driving');   // driving mode: big next-turn card, search card hidden
       setSheet('peek');
@@ -3881,7 +3971,7 @@
       fixArrivalSide(currentRoute, lastSearch && lastSearch.end);
       labelVias(currentRoute); renderVias();
       renderDirections();
-      nav.index = 0; nav.spoken = {}; nav.lastStopTalk = null; nav.rerouting = false; nav.spAt = 0;
+      nav.index = 0; nav.spoken = {}; nav.lastStopTalk = null; nav.lastBridgeTalk = null; nav.limitAnnI = null; nav.limitAnnounced = null; nav.rerouting = false; nav.spAt = 0;
       if (nav.active) { navNote('✔ New route ready'); speak('New route ready.'); }
 
       // Draw it: the other routes in gray (tap one to switch), the chosen one in orange on top.
@@ -4596,9 +4686,35 @@
     }
     // Says "Speed limit 55." when the posted limit changes. It waits a few seconds to be sure the change is real (the map data
     // has a few short blips), never talks over a turn prompt, and gives up if the moment has passed.
-    function speakLimitsOn() { try { return localStorage.getItem('speakLimits') !== '0'; } catch (e) { return true; } }
+    function speakLimitsOn() { return warnOn('limits'); }
+    // The next real change of the posted limit ahead on the route (a stretch shorter than 0.1 mile is a blip and is skipped).
+    function nextLimitChange(index) {
+      const list = currentRoute && currentRoute.speeds, along = currentRoute && currentRoute.along;
+      let prev = postedLimitAt(index);
+      if (!list || !list.length || prev == null) return null;
+      for (let k = 0; k < list.length; k++) {
+        const e = list[k];
+        if (e.i <= index || e.mph === prev) continue;
+        let end = k + 1; while (end < list.length && list[end].mph === e.mph) end++;
+        const endIndex = end < list.length ? list[end].i : along.length - 1;
+        if (along[endIndex] - along[e.i] < 0.1) continue;
+        return { mph: e.mph, truck: !!e.truck, from: prev, ahead: along[e.i] - along[Math.min(index, along.length - 1)], i: e.i };
+      }
+      return null;
+    }
+    // Same warning distance as turns and exits: about 500 feet ahead (1000 feet above 55 mph), a little earlier at speed.
+    function announceLimitAhead() {
+      if (!speakLimitsOn() || voiceTalking > 0) return;
+      const ch = nextLimitChange(nav.index); if (!ch) return;
+      const lead = Math.min(0.06, (nav.speed || 0) * 2.5), fast = (nav.speed || 0) * 3600 > 55;
+      const NEAR_FT = fast ? 1000 : 500;
+      if (ch.ahead > NEAR_FT / 5280 + lead || ch.ahead < 0.02 || nav.limitAnnI === ch.i) return;
+      nav.limitAnnI = ch.i; nav.limitAnnounced = ch.mph;
+      speak((ch.truck ? 'Truck speed limit ' : 'Speed limit ') + (ch.mph < ch.from ? 'drops to ' : 'rises to ') + ch.mph + ' in ' + NEAR_FT + ' feet.');
+    }
     function announceLimitChange(limit) {
       if (!nav.active || !currentRoute || !limit) return;
+      announceLimitAhead();
       const here = currentRoute.along[Math.min(nav.index, currentRoute.along.length - 1)];
       if (nav.limitSaid == null) { nav.limitSaid = limit; nav.limitNew = null; return; }          // first reading: remember it, say nothing
       if (limit === nav.limitSaid) { nav.limitNew = null; return; }
@@ -4608,6 +4724,7 @@
       if (held > 0.4) { nav.limitSaid = limit; nav.limitNew = null; return; }                      // too late to be useful: just remember it
       if (voiceTalking > 0) return;                                                                 // a prompt is being spoken: try again next reading
       nav.limitSaid = limit; nav.limitNew = null;
+      if (nav.limitAnnounced === limit) { nav.limitAnnounced = null; return; }                      // already said ahead of time
       if (speakLimitsOn()) speak((truckLimitAt(nav.index) ? 'Truck speed limit ' : 'Speed limit ') + limit + '.');
     }
 
