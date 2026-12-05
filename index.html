@@ -147,37 +147,51 @@
     #nextStopsCard .fFoot { display: flex; gap: 8px; }
     #nextStopsCard .fFoot button { flex: 1; height: 44px; border: 0; border-radius: 10px; background: var(--field); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
     /* The Filters card: which stops get pins on the map */
-    #filterTile { position: relative; }
-    #filterTile .fCount { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--accent);
+    #filterTile, #mapOptsTile { position: relative; }
+    #filterTile .fCount, #mapOptsTile .fCount { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--accent);
       color: var(--accent-ink); font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--card); }
-    #filterTile.on .fCount { background: var(--card); color: var(--text); }
+    #filterTile.on .fCount, #mapOptsTile.on .fCount { background: var(--card); color: var(--text); }
     #filterCard { position: fixed; z-index: 2000; width: 300px; max-width: calc(100vw - 76px); max-height: calc(100vh - 16px); overflow-y: auto;
       background: var(--card); color: var(--text); border-radius: 16px; box-shadow: var(--shadow); padding: 12px 12px 10px; transform-origin: 0 100%; animation: mapOptsIn .16s ease-out; }
     #filterCard .moHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
     #filterCard .moHead b { font-size: 17px; }
     #filterCard .moClose { width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--field); color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
-    #filterCard h5 { margin: 6px 2px 5px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-    #filterCard .fGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    #filterCard .fGrid button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 5px; min-height: 60px;
+    #filterCard h5, #mapOpts h5 { margin: 6px 2px 5px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    #filterCard .fGrid, #mapOpts .fGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    #filterCard .fGrid button, #mapOpts .fGrid button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 5px; min-height: 60px;
       border: 2px solid var(--line); border-radius: 12px; background: var(--field); color: var(--text); font: inherit; font-size: 11.5px; font-weight: 700; line-height: 1.12; text-align: center; cursor: pointer; }
-    #filterCard .fGrid button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
-    #filterCard .fGrid button.on::after { content: '✓'; position: absolute; top: 3px; right: 5px; font-size: 12px; font-weight: 800; color: var(--accent); }
-    #filterCard .fGrid button:not(.on) .badge { opacity: .55; filter: saturate(.6); }
-    #filterCard .badge { width: 26px; height: 26px; }
-    #filterCard .badge .ic { width: 15px; height: 15px; }
-    #filterCard .fFoot { display: flex; gap: 8px; margin-top: 10px; }
-    #filterCard .fFoot button { flex: 1; height: 40px; border: 0; border-radius: 10px; background: var(--field); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-    #filterCard .fFoot button.go { background: var(--accent); color: var(--accent-ink); }
-    #filterCard .fNote { margin: 8px 2px 0; font-size: 12px; color: var(--muted); line-height: 1.3; }
+    #filterCard .fGrid button.on, #mapOpts .fGrid button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+    #filterCard .fGrid button.on::after, #mapOpts .fGrid button.on::after { content: '✓'; position: absolute; top: 3px; right: 5px; font-size: 12px; font-weight: 800; color: var(--accent); }
+    #filterCard .fGrid button:not(.on) .badge, #mapOpts .fGrid button:not(.on) .badge { opacity: .55; filter: saturate(.6); }
+    #filterCard .badge, #mapOpts .badge { width: 26px; height: 26px; }
+    #filterCard .badge .ic, #mapOpts .badge .ic { width: 15px; height: 15px; }
+    #filterCard .fFoot, #mapOpts .fFoot { display: flex; gap: 8px; margin-top: 10px; }
+    #filterCard .fFoot button, #mapOpts .fFoot button { flex: 1; height: 40px; border: 0; border-radius: 10px; background: var(--field); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    #filterCard .fFoot button.go, #mapOpts .fFoot button.go { background: var(--accent); color: var(--accent-ink); }
+    #filterCard .fNote, #mapOpts .fNote { margin: 8px 2px 0; font-size: 12px; color: var(--muted); line-height: 1.3; }
     .badge.mark { font-weight: 800; letter-spacing: -.3px; }
     .badge.pin.mark { font-size: 12px; }
-    .badge.row.mark, #filterCard .badge.mark { font-size: 11px; }
+    .badge.row.mark, #filterCard .badge.mark, #mapOpts .badge.mark { font-size: 11px; }
     #filterBtn { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px;
       background: var(--field); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
     #filterBtn span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 600; }
     #filterBtn .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
     #mapOpts { position: fixed; z-index: 2000; width: 264px; max-width: calc(100vw - 80px); background: var(--card); color: var(--text);
-      border-radius: 16px; box-shadow: var(--shadow); padding: 14px; transform-origin: 0 100%; animation: mapOptsIn .16s ease-out; }
+      border-radius: 16px; box-shadow: var(--shadow); padding: 14px; transform-origin: 0 100%; animation: mapOptsIn .16s ease-out;
+      max-height: calc(100vh - 16px); overflow-y: auto; }
+    #mapOpts { width: 300px; }
+    #mapOpts h5 { margin-top: 14px; }
+    #mapOpts .moReport { display: none; width: 100%; margin-top: 12px; height: 44px; border: 0; border-radius: 10px; background: var(--field); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+    body.driving #mapOpts .moReport { display: block; }
+    #reportShade { position: fixed; inset: 0; z-index: 2400; background: rgba(10, 14, 20, .5); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+    #reportCard { width: 100%; max-width: 420px; background: var(--card); color: var(--text); border-radius: 18px; box-shadow: var(--shadow); padding: 14px; }
+    #reportCard .rpHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    #reportCard .rpHead b { font-size: 17px; }
+    #reportCard .rpClose { width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--field); color: var(--muted); font-size: 18px; cursor: pointer; }
+    #reportCard .rpGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    #reportCard .rpGrid button { min-height: 58px; border: 2px solid var(--line); border-radius: 12px; background: var(--field); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; padding: 6px; }
+    #reportCard .rpGrid button:disabled { opacity: .5; }
+    #reportCard .rpNote { margin: 10px 2px 0; font-size: 13px; color: var(--muted); min-height: 18px; font-weight: 600; }
     @keyframes mapOptsIn { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
     #mapOpts .moHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     #mapOpts .moHead b { font-size: 17px; }
@@ -412,6 +426,12 @@
     #dhCity { font-size: 21px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #dhMeta { font-size: 15px; font-weight: 600; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #dhMeta:empty { display: none; }
+    /* Bigger text while driving (a Settings switch): the header, the arrival bar and the speed limit sign all grow. */
+    body.bigText #dhCity { font-size: 25px; } body.bigText #dhMeta { font-size: 19px; }
+    body.bigText #dhDist { font-size: 28px; } body.bigText #dhStreet { font-size: 15px; } body.bigText #dhArrow { width: 42px; height: 42px; }
+    body.bigText #dhTurn { max-width: 46%; }
+    body.bigText #etaBig { font-size: 30px; } body.bigText #etaSmall { font-size: 17px; } body.bigText #etaDelay { font-size: 16px; }
+    body.bigText #speedSign { width: 74px; padding: 7px 0 8px; } body.bigText #speedSign small { font-size: 11px; } body.bigText #speedSign b { font-size: 40px; }
     /* Short status messages while driving ("Off route", "New route ready", "Waiting for GPS") appear as a small note under the header */
     #navBar { display: none; position: absolute; z-index: 1300; left: 10px; right: 10px; top: calc(var(--head-h, 0px) + 10px);
               background: #10131a; color: #fff; border-radius: 14px; padding: 10px 14px; font-size: 16px; font-weight: 700; line-height: 1.25; box-shadow: var(--shadow); }
@@ -727,12 +747,14 @@
             <button class="subBack">‹ Settings</button>
             <h3>App settings</h3>
             <div class="setRow"><span>Appearance</span>
-              <span class="seg"><button data-theme-pick="light">Light</button><button data-theme-pick="dark">Dark</button></span></div>
+              <span class="seg"><button data-theme-pick="auto">Auto</button><button data-theme-pick="light">Light</button><button data-theme-pick="dark">Dark</button></span></div>
+            <small class="hint">Auto switches to dark at sunset and back to light at sunrise, wherever you are.</small>
             <div class="setRow"><span>Map</span>
               <span class="seg"><button data-map-pick="street">Street</button><button data-map-pick="satellite">Satellite</button></span></div>
             <label class="check setRow"><span>🔊 Voice guidance while driving</span><input type="checkbox" id="voiceBox"></label>
             <label class="check setRow" id="duckRow" hidden><span>🎵 Lower music while giving directions (Android test)</span><input type="checkbox" id="duckBox"></label>
             <label class="check setRow"><span>Turn the map to face where you are heading</span><input type="checkbox" id="headingUpBox"></label>
+            <label class="check setRow"><span>🔠 Bigger text while driving</span><input type="checkbox" id="bigTextBox"></label>
           </section>
 
           <section class="setSub" id="setFeedback" hidden>
@@ -903,11 +925,13 @@
     recenterControl.addTo(map);
     function syncRecenterTile() {
       const tile = document.getElementById('recenterTile');
-      if (tile) tile.classList.toggle('on', !!(nav.active && !nav.follow));
+      if (tile) { tile.classList.toggle('on', !!(nav.active && !nav.follow)); tile.parentNode.style.display = (nav.active && nav.follow) ? 'none' : ''; }
       syncZoomAround();
       updateRotation();
     }
 
+    new MutationObserver(() => { const t = document.getElementById('recenterTile'); if (t) t.parentNode.style.display = (nav.active && nav.follow) ? 'none' : ''; })
+      .observe(document.body, { attributes: true, attributeFilter: ['class'] });          // driving starts or ends: show / hide it
     // ---------- Heading-up map ----------
     // While you drive (and the map is following you) the map turns so the direction you are heading points up.
     // Leaflet cannot turn a map by itself, so the map's box is made larger than the screen (so the corners never show)
@@ -1132,8 +1156,8 @@
       const bar = L.DomUtil.create('div', 'leaflet-bar voiceTile');
       const button = L.DomUtil.create('a', '', bar);
       button.id = 'mapOptsTile'; button.href = '#'; button.setAttribute('role', 'button');
-      button.title = 'Map view and traffic'; button.setAttribute('aria-label', button.title);
-      button.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12 9.5 5 9.5-5"/><path d="m2.5 16 9.5 5 9.5-5"/></svg>';
+      button.title = 'Map: view, traffic and which stops to show'; button.setAttribute('aria-label', button.title);
+      button.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12 9.5 5 9.5-5"/><path d="m2.5 16 9.5 5 9.5-5"/></svg><span class="fCount" hidden></span>';
       L.DomEvent.disableClickPropagation(bar);
       L.DomEvent.on(button, 'click', (event) => { L.DomEvent.preventDefault(event); if (document.getElementById('mapOpts')) closeMapOpts(); else openMapOpts(); });
       return bar;
@@ -1150,7 +1174,7 @@
       L.DomEvent.on(button, 'click', (event) => { L.DomEvent.preventDefault(event); if (document.getElementById('filterCard')) closeFilters(); else openFilters(); });
       return bar;
     };
-    filterControl.addTo(map);
+    // (the Filters button is now inside the Map card: one button instead of two)
     const nextStopsControl = L.control({ position: 'bottomleft' });
     nextStopsControl.onAdd = () => {
       const bar = L.DomUtil.create('div', 'leaflet-bar voiceTile nsBar');
@@ -1173,7 +1197,8 @@
         '<button type="button" data-mo-traffic><svg viewBox="0 0 56 56"><rect width="56" height="56" fill="#eceae4"/><path d="M0 40 22 40 34 16 56 16" fill="none" stroke="#30a46c" stroke-width="7" stroke-linejoin="round"/>' +
           '<path d="M22 40 34 16" fill="none" stroke="#e5484d" stroke-width="7"/><path d="M34 16 44 16" fill="none" stroke="#f5c400" stroke-width="7"/></svg>Traffic</button>' +
       '</div>' +
-      '';
+      '<div id="moFilters"></div>' +
+      '<button type="button" class="moReport">⚑ Report a problem here</button>';
     function syncMapOpts() {
       const box = document.getElementById('mapOpts'); if (!box) return;
       const sat = map.hasLayer(satelliteMap);
@@ -1187,6 +1212,8 @@
       const shade = document.createElement('div'); shade.id = 'mapOptsShade';
       const box = document.createElement('div'); box.id = 'mapOpts'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Map view');
       box.innerHTML = MAP_OPTS_HTML;
+      box.querySelector('#moFilters').innerHTML = '<h5>Show these stops</h5><div class="fGrid">' + STOP_FILTERS.filter(x => !x.hidden).map(filterTileHtml).join('') + '</div>' +
+        '<div class="fFoot"><button type="button" class="fClear">Clear all</button><button type="button" class="go fList">See the list ›</button></div>';
       document.body.append(shade, box);
       document.getElementById('mapOptsTile').classList.add('on');                              // the button lights up while the card is open
       const r = document.getElementById('mapOptsTile').getBoundingClientRect();              // pops out beside the button
@@ -1200,6 +1227,17 @@
       box.querySelector('[data-mo-traffic]').onclick = () => {        // Live traffic: the same hidden switch the rest of the app already listens to
         const tbx = document.getElementById('trafficBox'); tbx.checked = !tbx.checked; tbx.dispatchEvent(new Event('change', { bubbles: true })); syncMapOpts(); syncAppSettings();
       };
+      box.querySelectorAll('[data-f]').forEach(b => {
+        b.onclick = () => {
+          const k = b.dataset.f;
+          if (visibleFilters.has(k)) visibleFilters.delete(k); else visibleFilters.add(k);
+          saveFilters(); syncFilterUI(); refreshStops();
+        };
+      });
+      box.querySelector('.fClear').onclick = () => { visibleFilters.clear(); selectedKeys.clear(); stopQuery = ''; document.getElementById('stopSearch').value = ''; saveFilters(); syncFilterUI(); refreshStops(); };
+      box.querySelector('.fList').onclick = () => { closeMapOpts(); showTab('stops'); };
+      box.querySelector('.moReport').onclick = () => { closeMapOpts(); openReport(); };
+      syncFilterUI();
       syncMapOpts();
       if (isPhone() && !hist.opts) { histPush('opts'); hist.opts = true; }                    // phone Back closes the card
     }
@@ -1681,9 +1719,14 @@
 
     // Decide what kind of place an OpenStreetMap entry is.
     const TRUCK_STOP_BRANDS = /pilot|flying j|love'?s|travel ?centers? of america|\bta\b|petro|sapp bros|buc-ee|roady|ambest/i;
+    // CAT Scales are the private scales at truck stops where a driver weighs the truck for a fee. They are NOT the weigh stations
+    // that can pull you in for an inspection, so they get their own kind (and no "weigh station ahead" voice warning).
+    const CAT_SCALE = /\bcat[ -]?scales?\b|cat scale company/i;
     function kindOf(tags) {
+      const isCat = CAT_SCALE.test((tags.name || '') + ' ' + (tags.brand || '') + ' ' + (tags.operator || ''));
       // Weigh stations (where trucks may have to pull in to be weighed and inspected).
-      if (tags.amenity === 'weighbridge' || /weigh station|port of entry|inspection station/i.test(tags.name || '')) return 'scale';
+      if (tags.amenity === 'weighbridge' || /weigh station|port of entry|inspection station/i.test(tags.name || '')) return isCat ? 'catscale' : 'scale';
+      if (isCat && tags.amenity !== 'fuel') return 'catscale';
       // Big chains like Flying J are sometimes filed as "services", but drivers know them as truck stops.
       if (TRUCK_STOP_BRANDS.test((tags.brand || '') + ' ' + (tags.name || ''))) return 'truck';
       if (tags.highway === 'rest_area' || tags.highway === 'services') return 'rest';
@@ -1701,7 +1744,7 @@
     // ---------- Icon helpers: round colored badges for the map pins and list rows ----------
     const KIND_LOOK = {                     // [color, which icon from the icon set]
       fuel: ['#f97316', 'i-fuel'], truck: ['#2563eb', 'i-truck'], rest: ['#16a34a', 'i-rest'], parking: ['#4f46e5', 'i-parking'],
-      scale: ['#9333ea', 'i-scale'], bridge: ['#d97706', 'i-bridge'], danger: ['#dc2626', 'i-nogo'], fav: ['#f5a623', 'i-star']
+      scale: ['#9333ea', 'i-scale'], catscale: ['#0891b2', 'i-scale'], bridge: ['#d97706', 'i-bridge'], danger: ['#dc2626', 'i-nogo'], fav: ['#f5a623', 'i-star']
     };
     function svgIcon(name, extraClass) { return '<svg class="ic ' + (extraClass || '') + '"><use href="#' + name + '"/></svg>'; }
     function badgeHtml(kind, size) {
@@ -1722,7 +1765,7 @@
       row.prepend(icon);
     }
     function setStarIcon(button, on) { button.innerHTML = svgIcon('i-star', 'star' + (on ? ' on' : '')); }
-    const NAMES = { fuel: 'Fuel', truck: 'Truck stop', rest: 'Rest area', scale: 'Weigh station', parking: 'Truck parking', bridge: 'Low clearance' };
+    const NAMES = { fuel: 'Fuel', truck: 'Truck stop', rest: 'Rest area', scale: 'Weigh station', catscale: 'CAT Scale', parking: 'Truck parking', bridge: 'Low clearance' };
 
     // ---------- Low clearances ----------
     // Map volunteers sometimes tag a bridge or tunnel with its posted height ("maxheight"), written in many
@@ -1741,6 +1784,7 @@
       return whole + "'" + Math.round((feet - whole) * 12) + '"';
     }
 
+    let exitNodes = [];         // highway exits found along the route (position and number), for mile markers
     const stopMarkers = L.layerGroup().addTo(map);
     let stopsRunId = 0;     // goes up with every route search, so a slow old search can't overwrite a newer one
 
@@ -1762,10 +1806,11 @@
       { key: 'kwik', label: 'Kwik Trip / Kwik Star', re: /kwik ?(trip|star)/i, color: '#db2777', mark: 'KT' },
       { key: 'ranger', label: 'Road Ranger', re: /road ?ranger/i, color: '#ea580c', mark: 'RR' },
       { key: 'truck', label: 'Other truck stops', kind: 'truck' },
-      { key: 'fuel', label: 'Gas stations', kind: 'fuel' },
+      { key: 'catscale', label: 'CAT Scales', kind: 'catscale' },
       { key: 'rest', label: 'Rest areas', kind: 'rest' },
       { key: 'parking', label: 'Truck parking', kind: 'parking' },
       { key: 'scale', label: 'Weigh stations', kind: 'scale' },
+      { key: 'fuel', label: 'Gas stations', kind: 'fuel', hidden: true },       // no button for it (most gas stations are too small for a truck), but the app still knows the kind
       { key: 'bridge', label: 'Low clearances', kind: 'bridge' }
     ];
     const FILTER_BY_KEY = Object.fromEntries(STOP_FILTERS.map(x => [x.key, x]));
@@ -1781,7 +1826,7 @@
       return key;
     }
     const visibleFilters = new Set();    // the switches turned on in the Filters card (remembered on this phone)
-    try { for (const k of JSON.parse(localStorage.getItem('stopFilters') || '[]')) if (FILTER_BY_KEY[k]) visibleFilters.add(k); } catch (e) { }
+    try { for (const k of JSON.parse(localStorage.getItem('stopFilters') || '[]')) if (FILTER_BY_KEY[k] && !FILTER_BY_KEY[k].hidden) visibleFilters.add(k); } catch (e) { }
     function saveFilters() { try { localStorage.setItem('stopFilters', JSON.stringify([...visibleFilters])); } catch (e) { } }
     const filterOn = (s) => visibleFilters.has(filterOf(s));
     // The round icon for a stop: a chain gets its own colored letters, everything else the icon for its kind.
@@ -1841,8 +1886,8 @@
     }
     // The stop list is grouped by kind, most useful for a truck first. Plain fuel stations (many of them car-only)
     // start folded when there are more than a handful; tap a group's header to open or close it.
-    const GROUP_ORDER = ['truck', 'rest', 'parking', 'scale', 'bridge', 'fuel'];
-    const GROUP_NAMES = { truck: 'Truck stops', rest: 'Rest areas', parking: 'Truck parking', scale: 'Weigh stations', bridge: 'Low clearances', fuel: 'Regular gas stations (most too small for a truck)' };
+    const GROUP_ORDER = ['truck', 'rest', 'parking', 'scale', 'catscale', 'bridge', 'fuel'];
+    const GROUP_NAMES = { truck: 'Truck stops', rest: 'Rest areas', parking: 'Truck parking', scale: 'Weigh stations', catscale: 'CAT Scales', bridge: 'Low clearances', fuel: 'Regular gas stations (most too small for a truck)' };
     const groupOpenChoice = {};       // what you chose for each group (open or closed), if you tapped its header
     function groupIsOpen(kind, count, members) {
       if (members && members.some(filterOn)) return true;         // switched on in the Filters card: always open
@@ -1974,11 +2019,11 @@
       return names.length > 3 ? names.slice(0, 3).join(', ') + ' +' + (names.length - 3) : names.join(', ');
     }
     function syncFilterUI() {
-      const tile = document.getElementById('filterTile');
+      const tile = document.getElementById('mapOptsTile');
       if (tile) { const n = tile.querySelector('.fCount'); n.textContent = visibleFilters.size; n.hidden = !visibleFilters.size; }
       document.getElementById('filterSummary').textContent = filterSummaryText();
       const card = document.getElementById('filterCard');
-      if (card) card.querySelectorAll('[data-f]').forEach(b => { const on = visibleFilters.has(b.dataset.f); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      document.querySelectorAll('#filterCard [data-f], #mapOpts [data-f]').forEach(b => { const on = visibleFilters.has(b.dataset.f); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     }
     function filterTileHtml(x) {
       const badge = x.re ? '<span class="badge row mark" style="margin:0;background:' + x.color + ';color:' + (x.ink || '#fff') + '">' + x.mark + '</span>'
@@ -1992,7 +2037,7 @@
       const box = document.createElement('div'); box.id = 'filterCard'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Stop filters');
       box.innerHTML = '<div class="moHead"><b>Show on the map</b><button class="moClose" type="button" aria-label="Close">✕</button></div>' +
         '<h5>Truck stops</h5><div class="fGrid">' + STOP_FILTERS.slice(0, 8).map(filterTileHtml).join('') + '</div>' +
-        '<h5>Along the road</h5><div class="fGrid">' + STOP_FILTERS.slice(8).map(filterTileHtml).join('') + '</div>' +
+        '<h5>Along the road</h5><div class="fGrid">' + STOP_FILTERS.slice(8).filter(x => !x.hidden).map(filterTileHtml).join('') + '</div>' +
         '<p class="fNote"></p>' +
         '<div class="fFoot"><button type="button" class="fClear">Clear all</button><button type="button" class="go fList">See the list ›</button></div>';
       if (currentRoute) box.querySelector('.fNote').remove(); else box.querySelector('.fNote').textContent = 'Find a route, then pins show for these stops along it.';
@@ -2169,7 +2214,7 @@
           const query = '[out:json][timeout:90];(nwr[amenity=fuel]' + near + ';nwr[highway=rest_area]' + near +
                         ';nwr[highway=services]' + near +
                         // weigh stations: tagged as "weighbridge", or with a telling name
-                        ';nwr[amenity=weighbridge]' + near +
+                        ';nwr[amenity=weighbridge]' + near + ';nwr[name~"cat scale",i]' + near + ';nwr[operator~"cat scale",i]' + near +
                         ';nwr[name~"weigh station|port of entry|inspection station",i]' + near +
                         // truck parking lots
                         ';nwr[amenity=parking][hgv~"^(yes|designated)$"]' + near +
@@ -2231,6 +2276,7 @@
       // Highway exits found along the route (from the map data): used to say "Exit 261" for each stop.
       const exits = found.filter(it => it.tags && it.tags.highway === 'motorway_junction' && it.tags.ref && it.lat != null)
                          .map(it => ({ lat: it.lat, lon: it.lon, ref: it.tags.ref }));
+      exitNodes = exits;                                           // kept for the mile marker in the driving header
       for (const item of found) {
         const lat = item.lat ?? (item.center && item.center.lat);
         const lon = item.lon ?? (item.center && item.center.lon);
@@ -2254,7 +2300,7 @@
         // A weigh station only matters if you can actually reach it from your road, so skip ones far away.
         const away = awayFromRoute(path, bestIndex, lat, lon);
         if (away > 1.6) continue;                                  // not near the route you are on (for example after a recalculation)
-        if (kind === 'scale' && away > 1.5) continue;
+        if ((kind === 'scale' || kind === 'catscale') && away > 1.5) continue;
         // A low clearance only matters if it's actually ON your road, so keep it only if it's within ~0.1 mile.
         if (kind === 'bridge' && away > 0.1) continue;
         // The closest highway exit within 2 miles of the stop (if the map data has one), and its city and state.
@@ -2756,6 +2802,41 @@
         } finally { button.disabled = false; }
       };
     }
+    // ----- Report a problem here: one tap, sent to the same inbox as Send feedback, with your position and road -----
+    const REPORT_KINDS = ['Wrong speed limit', 'Road closed or blocked', 'Wrong or bad turn direction', 'Low bridge or height problem', 'Stop or scale info wrong', 'Something else'];
+    function closeReport() { const s = document.getElementById('reportShade'); if (s) s.remove(); }
+    function openReport() {
+      if (document.getElementById('reportShade')) return;
+      const shade = document.createElement('div'); shade.id = 'reportShade';
+      shade.innerHTML = '<div id="reportCard" role="dialog" aria-label="Report a problem here"><div class="rpHead"><b>Report a problem here</b><button class="rpClose" type="button" aria-label="Close">✕</button></div>' +
+        '<div class="rpGrid">' + REPORT_KINDS.map((k, i) => '<button type="button" data-rp="' + i + '">' + k + '</button>').join('') + '</div><p class="rpNote">One tap sends it, with where you are. Keep your eyes on the road: do this when it is safe.</p></div>';
+      document.body.appendChild(shade);
+      shade.onclick = (e) => { if (e.target === shade) closeReport(); };
+      shade.querySelector('.rpClose').onclick = closeReport;
+      shade.querySelectorAll('[data-rp]').forEach(b => { b.onclick = () => sendReport(REPORT_KINDS[Number(b.dataset.rp)], shade); });
+    }
+    async function sendReport(what, shade) {
+      const note = shade.querySelector('.rpNote'); shade.querySelectorAll('button[data-rp]').forEach(b => { b.disabled = true; });
+      let lat = null, lon = null;
+      try { const p = nav.last || [map.getCenter().lat, map.getCenter().lng]; lat = p[0]; lon = p[1]; } catch (e) { }
+      const text = ['ROAD REPORT: ' + what,
+        'Position: ' + (lat == null ? 'unknown' : lat.toFixed(5) + ',' + lon.toFixed(5)),
+        'Place: ' + (document.getElementById('dhCity').textContent || '') + ' | ' + (document.getElementById('dhMeta').textContent || ''),
+        'Speed limit shown: ' + (document.getElementById('speedSign').hidden ? 'none' : document.getElementById('speedNum').textContent),
+        'Next turn: ' + (document.getElementById('dhDist').textContent || '') + ' ' + (document.getElementById('dhStreet').textContent || ''),
+        'Time: ' + new Date().toISOString()].join('\n');
+      try {
+        const response = await fetch(serverUrl() + '/api/feedback', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Device-Id': deviceId() },
+          body: JSON.stringify({ kind: 'problem', text, contact: '', version: APP_VERSION, phone: /android/i.test(navigator.userAgent) ? 'Android' : /iphone|ipad|ipod/i.test(navigator.userAgent) ? 'iPhone' : 'Computer' }),
+          signal: AbortSignal.timeout(15000)
+        });
+        if (!response.ok) throw new Error('status ' + response.status);
+        note.textContent = '✔ Reported. Thank you!'; setTimeout(closeReport, 1100);
+      } catch (e) {
+        note.textContent = 'Could not send right now. Try again when you have signal.'; shade.querySelectorAll('button[data-rp]').forEach(b => { b.disabled = false; });
+      }
+    }
     document.querySelectorAll('.subBack').forEach(b => { b.onclick = closeSetSub; });
     // The one-line summaries under each Settings line, e.g. "13.5 ft · 80,000 lbs · 70 ft"
     function refreshSettingsSummary() {
@@ -2778,12 +2859,20 @@
     }
     function syncAppSettings() {
       const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-      document.querySelectorAll('[data-theme-pick]').forEach(b => b.classList.toggle('on', (b.dataset.themePick === 'dark') === dark));
+      const auto = isAutoTheme();
+      document.querySelectorAll('[data-theme-pick]').forEach(b => b.classList.toggle('on', auto ? b.dataset.themePick === 'auto' : b.dataset.themePick === (dark ? 'dark' : 'light')));
       const sat = map.hasLayer(satelliteMap);
       document.querySelectorAll('[data-map-pick]').forEach(b => b.classList.toggle('on', (b.dataset.mapPick === 'satellite') === sat));
       document.getElementById('headingUpBox').checked = rotateMode() !== 'north';
     }
-    document.querySelectorAll('[data-theme-pick]').forEach(b => { b.onclick = () => { applyTheme(b.dataset.themePick); syncAppSettings(); }; });
+    document.querySelectorAll('[data-theme-pick]').forEach(b => {
+      b.onclick = () => {
+        const pick = b.dataset.themePick;
+        try { localStorage.setItem('themeAuto', pick === 'auto' ? '1' : '0'); } catch (e) { }
+        if (pick === 'auto') applyAutoTheme(); else applyTheme(pick);
+        syncAppSettings();
+      };
+    });
     document.querySelectorAll('[data-map-pick]').forEach(b => { b.onclick = () => { setBaseMap(b.dataset.mapPick); syncAppSettings(); }; });
     {
       const row = document.getElementById('duckRow'), box = document.getElementById('duckBox');
@@ -2827,11 +2916,18 @@
       }
       window.refreshWarnSummary = summary; summary();
     }
+    {
+      const box = document.getElementById('bigTextBox');
+      const apply = () => document.body.classList.toggle('bigText', box.checked);
+      try { box.checked = localStorage.getItem('bigText') === '1'; } catch (e) { }
+      apply();
+      box.addEventListener('change', () => { try { localStorage.setItem('bigText', box.checked ? '1' : '0'); } catch (e) { } apply(); });
+    }
     document.getElementById('headingUpBox').addEventListener('change', (event) => {
       try { localStorage.setItem('mapRotate', event.target.checked ? (rotateMode() === 'tilt' ? 'tilt' : 'heading') : 'north'); } catch (e) { }
       syncRecenterTile();
     });
-    const APP_VERSION = 'v48';
+    const APP_VERSION = 'v50';
     document.getElementById('appVersion').textContent = 'Right Lane GPS ' + APP_VERSION;
 
     // ----- Saved: places you use often (the other two parts, favorites and trips, draw themselves) -----
@@ -3633,6 +3729,34 @@
       placeNow.busy = false;
       if (nav.active && nav.last) updateDriveHead(nav.index, nav.last[0], nav.last[1]);
     }
+    // Exits that are actually ON the current route, in driving order: [{m: route mile, n: exit number}].
+    function exitMarksOnRoute() {
+      const r = currentRoute; if (!r || !exitNodes.length) return [];
+      if (r._exm && r._exmN === exitNodes.length) return r._exm;
+      const marks = [];
+      for (const e of exitNodes) {
+        const n = parseInt(String(e.ref).match(/^\d+/) ? String(e.ref).match(/^\d+/)[0] : '', 10);
+        if (!n) continue;
+        let best = Infinity, at = 0;
+        for (let i = 0; i < r.path.length; i += 2) { const d = Math.abs(r.path[i][0] - e.lat) + Math.abs(r.path[i][1] - e.lon); if (d < best) { best = d; at = i; } }
+        if (awayFromRoute(r.path, at, e.lat, e.lon) <= 0.08) marks.push({ m: r.along[at], n });
+      }
+      marks.sort((a, b) => a.m - b.m);
+      const merged = []; for (const k of marks) if (!merged.length || k.m - merged[merged.length - 1].m > 0.3) merged.push(k);     // the two sides of one exit count once
+      r._exm = merged; r._exmN = exitNodes.length;
+      return merged;
+    }
+    // The mile marker where you are, worked out from the two nearest exit numbers (nothing if the numbers do not fit together).
+    function mileMarkerAt(here) {
+      const marks = exitMarksOnRoute(); if (marks.length < 2) return null;
+      let k = -1; for (let i = 0; i < marks.length; i++) if (marks[i].m <= here) k = i;
+      const i = k < 0 ? 0 : k + 1 >= marks.length ? marks.length - 2 : k, a = marks[i], b = marks[i + 1];
+      const gap = b.m - a.m; if (gap < 0.3 || gap > 25) return null;
+      const slope = (b.n - a.n) / gap; if (Math.abs(slope) < 0.6 || Math.abs(slope) > 1.7) return null;      // exit numbers that do not follow miles
+      if (Math.min(Math.abs(here - a.m), Math.abs(here - b.m)) > 15) return null;
+      const est = Math.round(a.n + Math.sign(slope) * (here - a.m));
+      return est > 0 && est < 1000 ? est : null;
+    }
     function updateDriveHead(index, lat, lon) {
       if (!currentRoute) return;
       // time to look up again? (first time, or 3+ miles since the last lookup; after a failure wait a minute)
@@ -3646,8 +3770,9 @@
       // Out in the country there may be no town: then the county leads ("Dickson County, TN").
       const big = placeNow.city ? [placeNow.city, placeNow.state].filter(Boolean).join(', ') : county ? [county, placeNow.state].filter(Boolean).join(', ') : placeNow.state;
       document.getElementById('dhCity').textContent = big || 'Finding your location...';
-      // (Real highway mile markers will be added later. Trip miles are not shown anywhere.)
-      document.getElementById('dhMeta').textContent = placeNow.city ? county : '';
+      // The mile marker comes from the exit numbers on your route. (Trip miles are not shown anywhere.)
+      const mm = mileMarkerAt(currentRoute.along[Math.min(index, currentRoute.along.length - 1)]);
+      document.getElementById('dhMeta').textContent = [placeNow.city ? county : '', mm ? 'Mile ' + mm : ''].filter(Boolean).join(' · ');
     }
     // Tap the town name for a fresh reading of where you are right now.
     document.getElementById('dhLeft').addEventListener('click', async () => {
@@ -4692,8 +4817,28 @@
       if (remember) { try { localStorage.setItem('theme', theme); } catch (e) { } }
     }
     applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
+    // Auto day / night: dark once the sun is down where you are, light again after sunrise. (Auto is the default for new installs;
+    // anyone who already picked Light or Dark keeps their choice until they pick Auto.)
+    function isAutoTheme() { try { const a = localStorage.getItem('themeAuto'); if (a === '1') return true; if (a === '0') return false; return localStorage.getItem('theme') === null; } catch (e) { return false; } }
+    function sunElevation(lat, lon, when) {                  // degrees above the horizon (a standard, accurate-enough sun formula)
+      const rad = Math.PI / 180, n = when / 86400000 + 2440587.5 - 2451545.0;
+      const L = (280.46 + 0.9856474 * n) % 360, g = ((357.528 + 0.9856003 * n) % 360) * rad;
+      const lam = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad, eps = 23.439 * rad;
+      const dec = Math.asin(Math.sin(eps) * Math.sin(lam)), ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam));
+      const ha = (((280.46061837 + 360.98564736629 * n) % 360) + lon) * rad - ra;
+      return Math.asin(Math.sin(lat * rad) * Math.sin(dec) + Math.cos(lat * rad) * Math.cos(dec) * Math.cos(ha)) / rad;
+    }
+    function applyAutoTheme() {
+      if (!isAutoTheme()) return;
+      let lat, lon;
+      try { const p = nav.last || (meDot && [meDot.getLatLng().lat, meDot.getLatLng().lng]) || [map.getCenter().lat, map.getCenter().lng]; lat = p[0]; lon = p[1]; } catch (e) { return; }
+      const want = sunElevation(lat, lon, Date.now()) < -1 ? 'dark' : 'light';          // a little after sunset / before sunrise
+      if (document.documentElement.getAttribute('data-theme') !== want) { applyTheme(want, false); try { syncAppSettings(); } catch (e) { } }
+    }
+    setTimeout(applyAutoTheme, 0); setInterval(applyAutoTheme, 60000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') applyAutoTheme(); });
     document.querySelectorAll('.themeToggle').forEach(button => {
-      button.onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      button.onclick = () => { try { localStorage.setItem('themeAuto', '0'); } catch (e) { } applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); };
     });
 
     // Driving mode: the red Stop button, and tapping the arrival message to dismiss it.
