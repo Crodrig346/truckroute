@@ -261,6 +261,19 @@
     #etaBig { font-size: 20px; font-weight: 800; line-height: 1.15; }
     #etaSmall { font-size: 13px; color: var(--muted); }
     #etaSide { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+    /* The next stop on the way: its arrival time, shown above the arrival bar while you drive */
+    #viaEta { display: none; position: absolute; z-index: 1141; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-h) + 62px); max-width: calc(100% - 150px);
+              padding: 6px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 2px 10px rgba(15, 23, 42, .25);
+              font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.driving #viaEta.on { display: block; }
+    #viaArrive { display: none; position: absolute; z-index: 1250; left: 10px; right: 10px; bottom: calc(var(--dock-h) + 126px); padding: 14px; border-radius: 16px;
+                 background: var(--card); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(15, 23, 42, .35); }
+    #viaArrive.on { display: block; }
+    #viaArrive b { display: block; font-size: 18px; }
+    #viaArrive small { display: block; margin: 3px 0 10px; font-size: 14px; color: var(--muted); }
+    #viaArrive .vaBtns { display: flex; gap: 8px; }
+    #viaArrive button { flex: 1; height: 46px; border: 0; border-radius: 10px; background: var(--field); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+    #viaArrive button.go { background: var(--accent, #1d5fe0); color: #fff; }
     #etaDelay { font-size: 13px; font-weight: 800; padding: 2px 9px; border-radius: 999px; }
     #etaDelay:empty { display: none; }
     #etaDelay.ok { background: var(--good-bg); color: var(--text); }
@@ -455,7 +468,7 @@
     /* 3D: a soft haze over the far end of the tipped map, where it fades into the distance */
     #haze { display: none; position: absolute; z-index: 4; left: 0; right: 0; top: var(--head-h, 0px); height: 200px; pointer-events: none;
             background: linear-gradient(to bottom, var(--bg) 0, var(--bg) 100px, color-mix(in srgb, var(--bg) 55%, transparent) 140px, transparent 200px); }
-    body.tilt3d #haze { display: block; }
+    body.tilt3d #haze { display: none; }                      /* (no fade any more: the map shows all the way to the top) */
     #compassMode { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); font-size: 10px; font-weight: 800; line-height: 1; padding: 3px 7px; border-radius: 9px;
                    background: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); pointer-events: none; }
     /* + and - while driving: zoom in and out and stay centered on you */
@@ -525,6 +538,8 @@
       #search.compact #brandRow { display: flex; }
       #navBar { left: 442px; }
       #etaBar { left: 430px; bottom: 0; }
+      #viaEta { left: calc(430px + (100% - 430px) / 2); bottom: 62px; }
+      #viaArrive { left: 442px; bottom: 126px; }
       #speedSigns { right: 22px; bottom: 82px; }
       #map { top: auto; margin-top: var(--head-h, 0px); }
       #driveHead { left: 430px; padding-top: 8px; }
@@ -644,6 +659,9 @@
       <div id="etaMain"><span id="etaBig"></span><small id="etaSmall"></small></div>
       <div id="etaSide"><span id="etaDelay"></span><small id="etaSwap">tap to switch</small></div>
     </div>
+
+    <div id="viaEta" role="status"></div>
+    <div id="viaArrive" role="alertdialog" aria-label="Arriving at a stop"></div>
 
     <!-- Speed limit signs, shown while driving (the posted limit from HERE, and your own top speed if you set one) -->
     <div id="speedSigns">
@@ -940,7 +958,7 @@
     // Three views (tap the compass): 'north' = always north-up, 'heading' = 2D, facing where you are heading, 'tilt' = 3D, the same but
     // tipped back so you see more of the road ahead (the truck sits lower on the screen).
     const rot = { on: false, shown: 0, heading: null, tilt: false, dy: 0 };
-    const TILT_DEG = 25, TILT_PERSPECTIVE = 900;
+    const TILT_DEG = 22, TILT_PERSPECTIVE = 2500;       // a gentle tip with little shrinking toward the top, so the map still fills the screen to the top edge
     function rotateMode() { try { const v = localStorage.getItem('mapRotate'); return v === 'north' ? 'north' : v === 'tilt' ? 'tilt' : 'heading'; } catch (e) { return 'heading'; } }
     function mapTransform() {
       return (rot.tilt ? 'translateY(' + rot.dy + 'px) perspective(' + TILT_PERSPECTIVE + 'px) rotateX(' + TILT_DEG + 'deg) ' : '') + 'rotate(' + (-rot.shown) + 'deg)';
@@ -956,8 +974,8 @@
       mapEl.style.cssText = '';                                              // measure the normal box first
       const b = mapEl.getBoundingClientRect(), a = app.getBoundingClientRect();
       let D = Math.ceil(Math.hypot(b.width, b.height));                      // big enough that any turn still covers the screen
-      if (rot.tilt) D = Math.min(Math.ceil(D * 1.2), 1150);                  // 3D: a little bigger (kept small: a huge street picture is too heavy for a phone); a haze hides the far edge
-      rot.dy = rot.tilt ? Math.round(b.height * 0.12) : 0;                   // 3D: the truck sits lower, with more road ahead of it
+      if (rot.tilt) D = Math.min(Math.ceil(D * 1.3), 1250);                  // 3D: a bit bigger so the map reaches the top of the screen (kept modest: a huge street picture is heavy for a phone)
+      rot.dy = rot.tilt ? Math.round(b.height * 0.08) : 0;                   // 3D: the truck sits lower, with more road ahead of it
       const cx = b.left - a.left + b.width / 2, cy = b.top - a.top + b.height / 2;
       Object.assign(mapEl.style, { position: 'absolute', inset: 'auto', margin: '0', left: (cx - D / 2) + 'px', top: (cy - D / 2) + 'px', width: D + 'px', height: D + 'px', transformOrigin: '50% 50%' });
       Object.assign(ui.style, { left: (b.left - a.left) + 'px', top: (b.top - a.top) + 'px', width: b.width + 'px', height: b.height + 'px' });
@@ -1991,11 +2009,74 @@
     // While driving: a stop you have reached (or driven past) comes off the list, so a recalculation won't send you back.
     function dropReachedVias(index, lat, lon) {
       const vias = routeVias(); if (!vias.length) return;
-      const left = vias.filter(v => !(miles([lat, lon], [v.lat, v.lon]) < 0.15 || (v.pathIndex != null && index > v.pathIndex + 2)));
+      const left = vias.filter(v => !(v.pathIndex != null && index > v.pathIndex + 2));     // driven past it
       if (left.length === vias.length) return;
       const reached = vias.filter(v => !left.includes(v)).map(v => v.name).join(', ');
       lastSearch = { ...lastSearch, vias: left };
-      navNote('✔ Reached ' + reached); rememberTrip(); renderVias();
+      if (va.key && !left.some(v => v.key === va.key)) closeViaArrive();
+      navNote('✔ Reached ' + reached); rememberTrip(); renderVias(); updateViaEta();
+    }
+    // The next stop on the way: when you will get there (shown until you reach it), and the arrival card with a 10-second countdown.
+    const va = { key: null, timer: 0, left: 0, paused: false, dismissed: new Set() };
+    const VIA_COUNT = 10;
+    function nextVia() { const v = routeVias(); return v.length ? v[0] : null; }
+    function updateViaEta() {
+      const el = document.getElementById('viaEta'); if (!el) return;
+      const v = nav.active && currentRoute && currentTrip ? nextVia() : null;
+      if (!v || v.pathIndex == null || va.key) { el.classList.remove('on'); el.textContent = ''; return; }
+      const along = currentRoute.along, total = along[along.length - 1] || 1;
+      const mi = Math.max(0, along[Math.min(v.pathIndex, along.length - 1)] - along[Math.min(nav.index, along.length - 1)]);
+      const secs = currentTrip.hours * 3600 * (mi / total);
+      el.textContent = '📍 ' + v.name + ' · ' + clockText(new Date(Date.now() + secs * 1000)) + ' · ' + (mi < 0.1 ? 'almost there' : mi.toFixed(mi < 10 ? 1 : 0) + ' mi');
+      el.classList.add('on');
+    }
+    function viaArrived(v, lat, lon) {
+      const here = miles([lat, lon], [(v.access || v).lat, (v.access || v).lon]);
+      return here < 0.1 || (v.pathIndex != null && nav.index >= v.pathIndex - 1);
+    }
+    function checkViaArrival(lat, lon) {
+      updateViaEta();
+      const v = nextVia(); if (!v || va.key || va.dismissed.has(v.key)) return;
+      if (miles([lat, lon], [(v.access || v).lat, (v.access || v).lon]) < 0.25 || (v.pathIndex != null && nav.index >= v.pathIndex - 3)) openViaArrive(v);
+    }
+    function openViaArrive(v) {
+      va.key = v.key; va.left = VIA_COUNT; va.paused = false; clearInterval(va.timer);
+      document.getElementById('viaEta').classList.remove('on');
+      renderViaArrive(); document.getElementById('viaArrive').classList.add('on');
+      va.timer = setInterval(() => {
+        const cur = routeVias().find(x => x.key === va.key); if (!cur) { closeViaArrive(); return; }
+        const there = !!nav.last && viaArrived(cur, nav.last[0], nav.last[1]);
+        if (there !== va.there) { va.there = there; renderViaArrive(); }                     // "Arriving" turns into "You are at"
+        if (va.paused || !there) return;                                                      // the count only runs once you are at the stop
+        va.left--; if (va.left <= 0) viaProceed(); else renderViaArrive();
+      }, 1000);
+    }
+    function renderViaArrive() {
+      const box = document.getElementById('viaArrive'); const cur = routeVias().find(x => x.key === va.key); if (!cur) return;
+      const more = routeVias().length > 1, nxt = routeVias()[1];
+      const there = nav.last && viaArrived(cur, nav.last[0], nav.last[1]);
+      box.innerHTML = '';
+      const t = document.createElement('b'); t.textContent = (there ? 'You are at ' : 'Arriving at ') + cur.name;
+      const sub = document.createElement('small');
+      const goTo = more ? 'next stop (' + nxt.name + ')' : 'your destination';
+      sub.textContent = !there ? 'Tap below when you are ready for ' + goTo + '.' : va.paused ? 'Paused. Tap Continue when you are ready for ' + goTo + '.'
+        : 'Heading to ' + goTo + ' in ' + va.left + ' seconds';
+      const row = document.createElement('div'); row.className = 'vaBtns';
+      const go = document.createElement('button'); go.type = 'button'; go.className = 'go'; go.textContent = more ? 'Next stop now' : 'Continue now'; go.onclick = viaProceed;
+      row.appendChild(go);
+      if (there && !va.paused) { const w = document.createElement('button'); w.type = 'button'; w.textContent = 'Wait'; w.onclick = () => { va.paused = true; renderViaArrive(); }; row.appendChild(w); }
+      box.append(t, sub, row);
+    }
+    function closeViaArrive() { clearInterval(va.timer); va.timer = 0; va.key = null; const box = document.getElementById('viaArrive'); if (box) { box.classList.remove('on'); box.innerHTML = ''; } }
+    // Done with this stop: it comes off the list and the trip carries on to the next one (or the destination).
+    function viaProceed() {
+      const key = va.key; closeViaArrive();
+      const vias = routeVias(), gone = vias.find(x => x.key === key); if (!gone) return;
+      lastSearch = { ...lastSearch, vias: vias.filter(x => x.key !== key) };
+      const nxt = routeVias()[0];
+      navNote('✔ Left ' + gone.name + (nxt ? ' · next stop: ' + nxt.name : ' · heading to your destination'));
+      speak(nxt ? 'Continuing to ' + nxt.name + '.' : 'Continuing to your destination.');
+      rememberTrip(); renderVias(); updateViaEta();
     }
     // Drive to a stop. While driving, the route is simply changed to end there (quick, from where you are).
     async function goToStop(stop) {
@@ -3462,6 +3543,7 @@
       nav.index = index;
       trimTravelledRoute(index, lat, lon);                         // hide the road already driven
       dropReachedVias(index, lat, lon);
+      nav.last = [lat, lon]; checkViaArrival(lat, lon);
       if (redrawStops && Date.now() - (nav.stopsAt || 0) > 30000 && Math.abs(along[index] - (nav.stopsMile ?? -9)) > 1) {
         nav.stopsAt = Date.now(); nav.stopsMile = along[index]; redrawStops();      // stops you have passed drop off the list
       }
@@ -4005,6 +4087,7 @@
     }
     function stopNav() {
       nav.active = false; nav.follow = true;
+      closeViaArrive(); va.dismissed.clear(); updateViaEta();
       showWholeRoute();
       renderPlan();
       if (redrawStops) setTimeout(redrawStops, 0);                 // not driving any more: the whole route's stops again                                   // the Route menu's first line goes back to the planned leave / arrive times
