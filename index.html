@@ -253,32 +253,32 @@
             background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -4px 18px rgba(15, 23, 42, .16);
             padding-bottom: env(safe-area-inset-bottom); }
     /* The arrival bar (sits just above the dock, shows once a route exists) */
-    #etaBar { display: none; position: absolute; z-index: 1140; left: 0; right: 0; bottom: var(--dock-h); height: 54px; padding: 6px 16px;
+    #etaBar { display: none; position: absolute; z-index: 1140; left: 0; right: 0; bottom: var(--dock-h); height: 54px; padding: 6px 12px;
               align-items: center; justify-content: space-between; gap: 10px; background: var(--card); border-top: 1px solid var(--line);
               box-shadow: 0 -3px 12px rgba(15, 23, 42, .12); cursor: pointer; user-select: none; -webkit-user-select: none; }
     body.has-route #etaBar { display: flex; }
-    #etaMain { display: flex; flex-direction: column; min-width: 0; }
-    #etaBig { font-size: 20px; font-weight: 800; line-height: 1.15; }
-    #etaSmall { font-size: 13px; color: var(--muted); }
-    #etaSide { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+    /* arrival time and time left sit side by side */
+    #etaMain { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; }
+    #etaBig { flex: 1; text-align: center; font-size: clamp(16px, 5vw, 20px); font-weight: 800; line-height: 1.15; white-space: nowrap; }
+    #etaSmall span { display: inline-block; white-space: nowrap; }
+    .warnFar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -2px 0 8px 30px; font-size: 14px; color: var(--muted); }
+    .warnFar[hidden] { display: none; }
+    .warnFar select { min-width: 130px; }
+    #etaBig small { display: inline; font-size: 13px; font-weight: 700; color: var(--muted); }
+    #etaSmall { flex: 1; text-align: center; min-width: 0; font-size: clamp(13px, 3.8vw, 16px); font-weight: 600; line-height: 1.2; color: var(--muted); border-left: 1px solid var(--line); padding-left: 10px; }
     /* The next stop on the way: its arrival time, shown above the arrival bar while you drive */
     #viaEta { display: none; position: absolute; z-index: 1141; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-h) + 62px); max-width: calc(100% - 150px);
               padding: 6px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 2px 10px rgba(15, 23, 42, .25);
               font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     body.driving #viaEta.on { display: block; }
-    #viaArrive { display: none; position: absolute; z-index: 1250; left: 10px; right: 10px; bottom: calc(var(--dock-h) + 126px); padding: 14px; border-radius: 16px;
+    :is(#viaArrive, #fasterCard) { display: none; position: absolute; z-index: 1250; left: 10px; right: 10px; bottom: calc(var(--dock-h) + 126px); padding: 14px; border-radius: 16px;
                  background: var(--card); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(15, 23, 42, .35); }
-    #viaArrive.on { display: block; }
-    #viaArrive b { display: block; font-size: 18px; }
-    #viaArrive small { display: block; margin: 3px 0 10px; font-size: 14px; color: var(--muted); }
-    #viaArrive .vaBtns { display: flex; gap: 8px; }
-    #viaArrive button { flex: 1; height: 46px; border: 0; border-radius: 10px; background: var(--field); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
-    #viaArrive button.go { background: var(--accent, #1d5fe0); color: #fff; }
-    #etaDelay { font-size: 13px; font-weight: 800; padding: 2px 9px; border-radius: 999px; }
-    #etaDelay:empty { display: none; }
-    #etaDelay.ok { background: var(--good-bg); color: var(--text); }
-    #etaDelay.slow { background: var(--bad-bg); color: var(--warn); }
-    #etaSwap { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    :is(#viaArrive, #fasterCard).on { display: block; }
+    :is(#viaArrive, #fasterCard) b { display: block; font-size: 18px; }
+    :is(#viaArrive, #fasterCard) small { display: block; margin: 3px 0 10px; font-size: 14px; color: var(--muted); }
+    :is(#viaArrive, #fasterCard) .vaBtns { display: flex; gap: 8px; }
+    :is(#viaArrive, #fasterCard) button { flex: 1; height: 46px; border: 0; border-radius: 10px; background: var(--field); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+    :is(#viaArrive, #fasterCard) button.go { background: var(--accent, #1d5fe0); color: #fff; }
     /* Speed limit signs: white rectangle like a real US sign, and a round badge for your own top speed */
     /* The speed limit sign sits at the bottom right of the map, just above the stop button */
     #speedSigns { display: none; position: absolute; z-index: 1130; right: 12px; bottom: calc(var(--sheet-h) + 88px); flex-direction: column; gap: 8px; pointer-events: none; }
@@ -288,14 +288,17 @@
     #speedSign small { display: block; font-size: 8px; font-weight: 800; letter-spacing: .02em; }
     #speedSign b { display: block; font-size: 26px; font-weight: 800; margin-top: 2px; }
     #speedSign[hidden] { display: none; }
-    /* ----- Settings menu and its small pages ----- */
+    /* ----- Settings: each line is a drop-down that opens right under itself ----- */
     #setMenu { padding: 8px 0; }
     .setItem { width: 100%; display: flex; align-items: center; gap: 14px; border: 0; background: var(--card); color: var(--text); text-align: left;
                padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: 16px; }
     .setItem .ic { width: 24px; height: 24px; flex: none; color: var(--accent); }
     .setItem span { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .setItem small { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .setItem i { font-style: normal; font-size: 22px; color: var(--muted); }
+    .setItem i { font-style: normal; font-size: 22px; color: var(--muted); transition: transform .2s; }
+    .setItem[aria-expanded="true"] i { transform: rotate(90deg); }
+    #setMenu .setSub { padding: 4px 16px 16px; border-bottom: 2px solid var(--line); }
+    #setMenu .setSub > .subBack, #setMenu .setSub > h3:first-of-type { display: none; }     /* the line you tapped already names it */
     .setSub[hidden], #setMenu[hidden] { display: none !important; }
     .subBack { border: 0; background: transparent; color: var(--accent); font-weight: 700; font-size: 16px; padding: 12px 4px 4px; }
     .setRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
@@ -443,7 +446,7 @@
     body.bigText #dhCity { font-size: 25px; } body.bigText #dhMeta { font-size: 19px; }
     body.bigText #dhDist { font-size: 28px; } body.bigText #dhStreet { font-size: 15px; } body.bigText #dhArrow { width: 42px; height: 42px; }
     body.bigText #dhTurn { max-width: 46%; }
-    body.bigText #etaBig { font-size: 30px; } body.bigText #etaSmall { font-size: 17px; } body.bigText #etaDelay { font-size: 16px; }
+    body.bigText #etaBig { font-size: clamp(18px, 5.8vw, 28px); } body.bigText #etaSmall { font-size: clamp(14px, 4.2vw, 18px); }
     body.bigText #speedSign { width: 74px; padding: 7px 0 8px; } body.bigText #speedSign small { font-size: 11px; } body.bigText #speedSign b { font-size: 40px; }
     /* Short status messages while driving ("Off route", "New route ready", "Waiting for GPS") appear as a small note under the header */
     #navBar { display: none; position: absolute; z-index: 1300; left: 10px; right: 10px; top: calc(var(--head-h, 0px) + 10px);
@@ -539,7 +542,7 @@
       #navBar { left: 442px; }
       #etaBar { left: 430px; bottom: 0; }
       #viaEta { left: calc(430px + (100% - 430px) / 2); bottom: 62px; }
-      #viaArrive { left: 442px; bottom: 126px; }
+      :is(#viaArrive, #fasterCard) { left: 442px; bottom: 126px; }
       #speedSigns { right: 22px; bottom: 82px; }
       #map { top: auto; margin-top: var(--head-h, 0px); }
       #driveHead { left: 430px; padding-top: 8px; }
@@ -654,14 +657,14 @@
       </div>
     </div>
 
-    <!-- The arrival bar along the bottom of the map. Tap it to switch between "arrive at" and "time left". -->
-    <div id="etaBar" role="button" tabindex="0" title="Tap to switch between arrival time and time remaining">
+    <!-- The arrival bar along the bottom of the map: arrival time, then time and miles left, side by side. -->
+    <div id="etaBar">
       <div id="etaMain"><span id="etaBig"></span><small id="etaSmall"></small></div>
-      <div id="etaSide"><span id="etaDelay"></span><small id="etaSwap">tap to switch</small></div>
     </div>
 
     <div id="viaEta" role="status"></div>
     <div id="viaArrive" role="alertdialog" aria-label="Arriving at a stop"></div>
+    <div id="fasterCard" role="alertdialog" aria-label="Faster route found"></div>
 
     <!-- Speed limit signs, shown while driving (the posted limit from HERE, and your own top speed if you set one) -->
     <div id="speedSigns">
@@ -715,8 +718,7 @@
           <!-- The Settings menu: a short list. Each line opens its own small page (with "‹ Settings" to come back). -->
           <div id="setMenu">
             <button class="setItem" data-sub="setTruck"><svg class="ic"><use href="#i-truck"/></svg><span><b>My truck</b><small id="sumTruck"></small></span><i>›</i></button>
-            <button class="setItem" data-sub="setWarn"><svg class="ic"><use href="#i-bell"/></svg><span><b>Warnings</b><small id="sumWarn"></small></span><i>›</i></button>
-            <button class="setItem" data-sub="setRoute"><svg class="ic"><use href="#i-route"/></svg><span><b>Route options</b><small id="sumRoute"></small></span><i>›</i></button>
+            <button class="setItem" data-sub="setRoute"><svg class="ic"><use href="#i-route"/></svg><span><b>Route options &amp; warnings</b><small id="sumRoute"></small><small id="sumWarn"></small></span><i>›</i></button>
             <button class="setItem" data-sub="setApp"><svg class="ic"><use href="#i-contrast"/></svg><span><b>App settings</b><small id="sumApp"></small></span><i>›</i></button>
             <button class="setItem" data-sub="setFeedback"><svg class="ic"><use href="#i-chat"/></svg><span><b>Send feedback</b><small>Report a problem or share an idea</small></span><i>›</i></button>
             <button class="setItem" data-sub="setAbout"><svg class="ic"><use href="#i-pin"/></svg><span><b>About</b><small>Safety, privacy and data sources</small></span><i>›</i></button>
@@ -737,13 +739,6 @@
             </div>
           </section>
 
-          <section class="setSub" id="setWarn" hidden>
-            <button class="subBack">‹ Settings</button>
-            <h3>Warnings</h3>
-            <small class="hint">Choose what the voice tells you while you drive. These need <b>Voice guidance</b> turned on in App settings.</small>
-            <div id="warnList"></div>
-          </section>
-
           <section class="setSub" id="setRoute" hidden>
             <button class="subBack">‹ Settings</button>
             <h3>Route options</h3>
@@ -758,6 +753,9 @@
               <label class="check wide"><input id="easyRoadsBox" type="checkbox" checked> Avoid tight turns and dirt roads (recommended)</label>
             </div>
             <small class="hint">"Avoid" is a strong preference, not a ban. Changes apply the next time you press Find route.</small>
+            <h3 style="margin-top:22px">Warnings</h3>
+            <small class="hint">Choose what the voice tells you while you drive, and how far ahead. "Automatic" is the app's usual timing. These need <b>Voice guidance</b> turned on in App settings.</small>
+            <div id="warnList"></div>
           </section>
 
           <div id="trafficHome" hidden><input id="trafficBox" type="checkbox" role="switch" aria-label="Live traffic"></div>
@@ -1028,7 +1026,7 @@
     }
     function updateRotation() {
       const mapEl = document.getElementById('map'), ui = document.getElementById('mapUI');
-      const want = nav.active && rotateMode() !== 'north' && (map.hasLayer(satelliteMap) || !!streetMapGL());
+      const want = nav.active && !rot.preview && rotateMode() !== 'north' && (map.hasLayer(satelliteMap) || !!streetMapGL());
       const wantTilt = want && rotateMode() === 'tilt';
       const mid = map.getCenter(), zoom = map.getZoom();                     // keep this spot in the middle of the screen
       if (want && rot.on && rot.tilt !== wantTilt) {                        // 2D <-> 3D: the box changes size, so take it down and put it up again
@@ -1089,6 +1087,7 @@
     document.getElementById('zoomOutBtn').addEventListener('click', () => zoomStep(-1));
     function recenterOnMe() {
       if (nav.active) {                                       // driving: back to following the truck
+        closeFaster();
         nav.follow = true; syncRecenterTile();
         if (nav.last) map.setView(nav.last, Math.max(map.getZoom(), 15), { animate: true });
         return;
@@ -1581,7 +1580,7 @@
         choices.push({
           path, along: cumulativeMiles(path), maneuvers: item.trip.legs[0].maneuvers,
           miles: summary.length, seconds: summary.time, hasToll: !!summary.has_toll, hasFerry: !!summary.has_ferry,
-          tollCost: item.tollCost ?? null, speeds: item.speeds || [], jams: item.jams || [], delaySeconds: item.delaySeconds ?? null,
+          tollCost: item.tollCost ?? null, speeds: item.speeds || [], jams: item.jams || [], elev: item.elev || null, delaySeconds: item.delaySeconds ?? null,
           gallons: estimateGallons(summary.length, summary.time, mpg), origin: [...item.origin], sources: new Set([item.source])
         });
       }
@@ -2022,7 +2021,7 @@
     function nextVia() { const v = routeVias(); return v.length ? v[0] : null; }
     function updateViaEta() {
       const el = document.getElementById('viaEta'); if (!el) return;
-      const v = nav.active && currentRoute && currentTrip ? nextVia() : null;
+      const v = nav.active && !fr.found && currentRoute && currentTrip ? nextVia() : null;
       if (!v || v.pathIndex == null || va.key) { el.classList.remove('on'); el.textContent = ''; return; }
       const along = currentRoute.along, total = along[along.length - 1] || 1;
       const mi = Math.max(0, along[Math.min(v.pathIndex, along.length - 1)] - along[Math.min(nav.index, along.length - 1)]);
@@ -2232,13 +2231,14 @@
     function stopVoiceOn() { return warnOn('stops'); }
     function announceStopAhead(here) {
       if (!stopVoiceOn() || voiceTalking > 0 || !visibleFilters.size) return;
-      if (nav.lastStopTalk != null && here - nav.lastStopTalk < 10 && here >= nav.lastStopTalk) return;     // at most one every 10 miles
+      const own = warnDist('stops');
+      if (nav.lastStopTalk != null && here - nav.lastStopTalk < (own != null ? 1 : 10) && here >= nav.lastStopTalk) return;     // not one after another
       for (const st of currentStops) {
         if (st.kind === 'bridge' || st.kind === 'scale' || !filterOn(st) || st.away > 1) continue;
         const ahead = st.mile - here, key = 'sa' + st.key;
-        if (ahead < 5 || ahead > 15 || nav.spoken[key]) continue;
+        if (nav.spoken[key] || (own != null ? ahead < 0.05 || ahead > own + 0.05 : ahead < 5 || ahead > 15)) continue;
         nav.spoken[key] = true; nav.lastStopTalk = here;
-        speak(st.name + ' ahead' + (st.exit ? ' at exit ' + st.exit : '') + ', ' + Math.round(ahead) + ' miles.');
+        speak(st.name + ' ahead' + (st.exit ? ' at exit ' + st.exit : '') + ', ' + (own != null ? distWords(ahead) : Math.round(ahead) + ' miles') + '.');
         return;
       }
     }
@@ -2784,21 +2784,27 @@
       if (which === 'settings') refreshSettingsSummary();
     }
 
-    // ----- Settings: a short list; each line opens its own small page -----
+    // ----- Settings: a short list; tapping a line drops its choices down under it (one open at a time) -----
+    document.querySelectorAll('.setItem').forEach(b => {
+      b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', b.dataset.sub);
+      b.after(document.getElementById(b.dataset.sub));                 // each part sits right under its own line
+      b.onclick = () => openSetSub(b.dataset.sub);
+    });
     function openSetSub(id) {
-      document.getElementById('setMenu').hidden = true;
-      document.querySelectorAll('.setSub').forEach(s => { s.hidden = s.id !== id; });
-      document.getElementById('panes').scrollTop = 0;
-      if (isPhone() && !hist.sub) { histPush('sub'); hist.sub = true; }
+      const opening = document.getElementById(id).hidden;              // tapping an open line closes it
+      closeSetSubUI();
+      if (!opening) return;
+      const section = document.getElementById(id), line = document.querySelector('.setItem[data-sub="' + id + '"]');
+      section.hidden = false; line.setAttribute('aria-expanded', 'true');
       if (id === 'setApp') syncAppSettings();
+      line.scrollIntoView({ block: 'nearest' });
     }
     function closeSetSubUI() {
-      document.getElementById('setMenu').hidden = false;
       document.querySelectorAll('.setSub').forEach(s => { s.hidden = true; });
+      document.querySelectorAll('.setItem').forEach(b => b.setAttribute('aria-expanded', 'false'));
       refreshSettingsSummary();
     }
-    function closeSetSub() { if (hist.sub) { hist.sub = false; histBack(); } closeSetSubUI(); }
-    document.querySelectorAll('.setItem').forEach(b => { b.onclick = () => openSetSub(b.dataset.sub); });
+    document.getElementById('setMenu').addEventListener('change', () => refreshSettingsSummary());      // the one-line summaries keep up
 
     // ----- The safety notice: shown the first time the app opens (and again from Settings > About) -----
     const SAFETY_VERSION = '1';            // raise this to show the notice to everyone again after changing it
@@ -2918,7 +2924,6 @@
         note.textContent = 'Could not send right now. Try again when you have signal.'; shade.querySelectorAll('button[data-rp]').forEach(b => { b.disabled = false; });
       }
     }
-    document.querySelectorAll('.subBack').forEach(b => { b.onclick = closeSetSub; });
     // The one-line summaries under each Settings line, e.g. "13.5 ft · 80,000 lbs · 70 ft"
     function refreshSettingsSummary() {
       const v = id => document.getElementById(id);
@@ -2963,14 +2968,26 @@
     }
     // ----- Warnings: everything the voice says besides "Recalculating" and "You have arrived", each with its own switch -----
     const WARNINGS = [
-      { id: 'turns', key: 'speakTurns', def: true, icon: '↪️', label: 'Turn directions (1 mile, 500 feet, and a "now" call at highway speed)' },
-      { id: 'lanes', key: 'speakLanes', def: true, icon: '🛣️', label: 'Which side an exit is on, and which lane to be in' },
+      { id: 'turns', key: 'speakTurns', def: true, icon: '↪️', label: 'Turn directions (Automatic: 1 mile, then 500 feet, plus a "now" call at highway speed)' },
+      { id: 'lanes', key: 'speakLanes', def: true, icon: '🛣️', label: 'Which side an exit is on, and forks right after it' },
       { id: 'limits', key: 'speakLimits', def: true, icon: '🚦', label: 'Speed limit decreases ahead' },
       { id: 'bridges', key: 'speakBridges', def: true, icon: '🌉', label: 'Low bridges lower than your truck' },
       { id: 'scales', key: 'speakScales', def: true, icon: '⚖️', label: 'Weigh stations ahead' },
       { id: 'rail', key: 'speakRail', def: true, icon: '🚂', label: 'Railroad crossings on your route' },
+      { id: 'curves', key: 'speakCurves', def: true, icon: '↩️', label: 'Sharp curves' },
+      { id: 'grades', key: 'speakGrades', def: true, icon: '⛰️', label: 'Steep hills and grades' },
+      { id: 'narrow', key: 'speakNarrow', def: true, icon: '↔️', label: 'Narrow roads (where the map lists them)' },
+      { id: 'states', key: 'speakStates', def: true, icon: '🗺️', label: 'State and province borders' },
+      { id: 'zones', key: 'speakZones', def: true, icon: '🕒', label: 'Time zone changes' },
       { id: 'stops', key: 'speakStops', def: false, icon: '⛽', label: 'Stops ahead that match your Filters' }
     ];
+    // How far ahead a warning is given. "auto" = the app's own timing; otherwise the driver's choice, in miles.
+    const WARN_DISTS = [['auto', 'Automatic'], ['0.095', '500 ft'], ['0.189', '1000 ft'], ['0.25', '1/4 mile'], ['0.5', '1/2 mile'], ['0.75', '3/4 mile'], ['1', '1 mile']];
+    function warnDist(id) {
+      let v = null; try { v = localStorage.getItem('warnDist_' + id); } catch (e) { }
+      return v && v !== 'auto' && WARN_DISTS.some(d => d[0] === v) ? Number(v) : null;
+    }
+    const distWords = (d) => d >= 0.875 ? 'one mile' : d >= 0.625 ? 'three quarters of a mile' : d >= 0.375 ? 'half a mile' : d >= 0.22 ? 'a quarter mile' : d >= 0.14 ? '1000 feet' : '500 feet';
     function warnOn(id) {
       const w = WARNINGS.find(x => x.id === id);
       try {
@@ -2983,7 +3000,7 @@
     }
     {
       const list = document.getElementById('warnList');
-      const summary = () => { document.getElementById('sumWarn').textContent = WARNINGS.filter(w => warnOn(w.id)).length + ' of ' + WARNINGS.length + ' on'; };
+      const summary = () => { document.getElementById('sumWarn').textContent = 'Warnings: ' + WARNINGS.filter(w => warnOn(w.id)).length + ' of ' + WARNINGS.length + ' on'; };
       for (const w of WARNINGS) {
         const label = document.createElement('label'); label.className = 'check setRow';
         const text = document.createElement('span'); text.textContent = w.icon + ' ' + w.label;
@@ -2991,9 +3008,21 @@
         box.addEventListener('change', () => {
           try { localStorage.setItem(w.key, box.checked ? '1' : '0'); } catch (e) { }
           summary();
-          if (w.id === 'rail' && box.checked) loadCrossingsForRoute();
+          far.hidden = !box.checked || w.id === 'lanes';
+          if (box.checked && (w.id === 'rail' || w.id === 'narrow' || w.id === 'states' || w.id === 'zones')) loadRoadInfo(true);
         });
         label.append(text, box); list.appendChild(label);
+        // the "how far ahead" choice under the switch (lane advice is part of the turn call, so it has none)
+        const far = document.createElement('label'); far.className = 'warnFar'; far.hidden = !box.checked || w.id === 'lanes';
+        const farText = document.createElement('span'); farText.textContent = 'How far ahead';
+        const pick = document.createElement('select'); pick.id = 'dist_' + w.id; pick.setAttribute('aria-label', 'How far ahead: ' + w.label);
+        for (const [value, name] of WARN_DISTS) {
+          if (w.id === 'bridges' && value !== 'auto' && Number(value) < 0.5) continue;      // a low bridge needs room to avoid: half a mile at the least
+          pick.add(new Option(name, value));
+        }
+        const saved = warnDist(w.id); pick.value = saved == null ? 'auto' : String(saved); if (!pick.value) pick.value = 'auto';
+        pick.addEventListener('change', () => { try { localStorage.setItem('warnDist_' + w.id, pick.value); } catch (e) { } });
+        far.append(farText, pick); list.appendChild(far);
       }
       window.refreshWarnSummary = summary; summary();
     }
@@ -3602,32 +3631,53 @@
       if (!nav.spAt || nowMs - nav.spAt >= 800) { nav.spAt = nowMs; nav.spAlong = here; }
       const lead = Math.min(0.06, (nav.speed || 0) * 2.5);                               // about 2.5 seconds of driving
       const fast = (nav.speed || 0) * 3600 > 55;                                          // faster than 55 mph: more warning (5 seconds is too little at highway speed)
-      const NEAR_FT = fast ? 1000 : 500, NEAR = NEAR_FT / 5280;                           // the last call: 1000 feet on the highway, 500 feet otherwise
+      const own = warnDist('turns');                                                      // the driver's own distance, if chosen
+      const NEAR_FT = fast ? 1000 : 500, NEAR = own != null ? own : NEAR_FT / 5280;       // otherwise: 1000 feet on the highway, 500 feet otherwise
       const longStretch = j > 0 && maneuvers[j - 1].length >= 1.2;
       const isRealTurn = isLast || !/^(continue|head|keep straight|go straight|drive)\b/i.test(String(m.instruction || '').trim());
       if (!isRealTurn) { spoken[j + 'far'] = spoken[j + 'near'] = true; }        // nothing to say for "Continue on ..."
-      if (dist <= 1.0 + lead && dist >= 0.7 && longStretch && !spoken[j + 'far']) { spoken[j + 'far'] = true; speakTurn('In one mile, ' + lowerFirst(spokenPrompt(m, pre, false))); }
+      if (dist <= 1.0 + lead && dist >= 0.7 && longStretch && !spoken[j + 'far'] && (own == null || own < 0.75)) { spoken[j + 'far'] = true; speakTurn('In one mile, ' + lowerFirst(spokenPrompt(m, pre, false))); }
       if (dist <= NEAR + lead && !spoken[j + 'near']) {
         spoken[j + 'far'] = spoken[j + 'near'] = true; spoken[j + 'nearDist'] = dist;
-        speakTurn(dist >= 0.05 ? 'In ' + NEAR_FT + ' feet, ' + lowerFirst(spokenPrompt(m, pre, true)) : spokenPrompt(m, pre, true));          // very close already: just say it
+        speakTurn(dist >= 0.05 ? 'In ' + (own == null ? NEAR_FT + ' feet' : distWords(dist >= own * 0.85 ? own : dist)) + ', ' + lowerFirst(spokenPrompt(m, pre, true, maneuvers[j + 1])) : spokenPrompt(m, pre, true, maneuvers[j + 1]));          // very close already: just say it
       }
       // At highway speed the 1000-foot call comes about 15 seconds before the turn: a short "now" call right at the turn.
       if (isRealTurn && !isLast && spoken[j + 'near'] && !spoken[j + 'now'] && dist <= 0.05 + lead && (spoken[j + 'nearDist'] - dist) > 0.1) {
         spoken[j + 'now'] = true;
-        const word = finalWord(m); if (word) speakTurn(word);
+        const word = finalWord(m, maneuvers[j + 1]); if (word) speakTurn(word);
       }
       warnHazards(here, lead);
       warnRail(here, lead);
+      warnRoad(here, lead);
       announceStopAhead(here);
       if (isLast && dist < 0.03) { speak('You have arrived.' + (currentRoute.arriveSide === 'ahead' ? ' Your destination is straight ahead.' : currentRoute.arriveSide ? ' Your destination is on the ' + currentRoute.arriveSide + '.' : '')); stopNav(); navNote('🏁 You have arrived.'); nav.arrived = true; }
     }
 
     // ----- Wording of the voice prompts -----
     function speakTurn(text) { if (warnOn('turns')) speak(text); }
-    function turnSide(m) { if (m.dir === 'left' || m.dir === 'right') return m.dir; const x = String(m.instruction || '').match(/\b(left|right)\b/i); return x ? x[1].toLowerCase() : null; }
+    // Which side? The words of the instruction win ("Keep left ..."), then the route's direction field.
+    function turnSide(m) {
+      const t = String(m.instruction || '');
+      const said = t.match(/\b(?:keep|bear|veer|stay)\s+(left|right)\b/i) || t.match(/\b(left|right)\s+(?:exit|fork|ramp)\b/i) || t.match(/\bon the (left|right)\b/i);
+      if (said) return said[1].toLowerCase();
+      if (m.dir === 'left' || m.dir === 'right') return m.dir;
+      const x = t.match(/\b(left|right)\b/i); return x ? x[1].toLowerCase() : null;
+    }
     function isExitStep(m) { const t = String(m.instruction || ''); return /\bexit\b/i.test(t) && !/roundabout|traffic circle|rotary|\b(1st|2nd|3rd|[4-9]th)\b/i.test(t); }
-    // The spoken sentence for a turn: exits also say which side they are on, and the last call before an exit says which lane.
-    function spokenPrompt(m, pre, last) {
+    // When the road splits again right after an exit or fork, say so in the same breath: "..., then keep left".
+    const isForkStep = (m) => /\b(?:keep|bear|veer)\s+(?:left|right)\b|\bramp\b|\bfork\b/i.test(String(m.instruction || ''));
+    function thenWords(m, next) {
+      if (!warnOn('lanes') || !next || !(isExitStep(m) || isForkStep(m)) || !(m.length > 0 && m.length <= 0.5)) return '';
+      const t = String(next.instruction || '');
+      if (/roundabout|traffic circle|rotary|arrive/i.test(t)) return '';
+      const side = turnSide(next);
+      if (!side) return '';
+      if (isForkStep(next) || isExitStep(next)) return ', then keep ' + side;
+      return /^(?:turn|make)\b/i.test(t) ? ', then turn ' + side : '';
+    }
+    // The spoken sentence for a turn. Exits also say which side they are on. The app has no lane-by-lane map data,
+    // so it never guesses which lane to be in.
+    function spokenPrompt(m, pre, last, next) {
       let text = String(pre || '').replace(/[.\s]+$/, '');
       if (isExitStep(m) && warnOn('lanes')) {
         const side = turnSide(m);
@@ -3635,18 +3685,17 @@
           const withNumber = /\bexit\s+\d+[A-Za-z]?/i;
           text = withNumber.test(text) ? text.replace(withNumber, (x) => x + ' on the ' + side) : text + ' on the ' + side;     // "Take exit 52 on the right toward Main Street"
         }
-        if (side && last) text += '. Stay in the ' + side + ' lane';
       }
-      return text + '.';
+      return text + (last ? thenWords(m, next) : '') + '.';
     }
     // The short "do it now" call a few seconds before a turn at highway speed. null = nothing short and clear to say.
-    function finalWord(m) {
-      const t = String(m.instruction || '');
+    function finalWord(m, next) {
+      const t = String(m.instruction || ''), then = thenWords(m, next) + '.';
       if (/roundabout|traffic circle|rotary/i.test(t)) return null;
-      if (isExitStep(m)) return 'Take the exit now.';
+      const keep = t.match(/\b(?:keep|bear|veer)\s+(left|right)\b/i); if (keep) return 'Keep ' + keep[1].toLowerCase() + ' now' + then;
+      if (isExitStep(m)) return 'Take the exit now' + then;
       if (/u-turn|u turn/i.test(t)) return 'Make the U-turn now.';
-      const keep = t.match(/\bkeep (left|right)\b/i); if (keep) return 'Keep ' + keep[1].toLowerCase() + ' now.';
-      const turn = t.match(/^(?:turn|take|make)\b.*?\b(left|right)\b/i); if (turn) return 'Turn ' + turn[1].toLowerCase() + ' now.';
+      const turn = t.match(/^(?:turn|take|make)\b.*?\b(left|right)\b/i); if (turn) return 'Turn ' + turn[1].toLowerCase() + ' now' + then;
       return null;
     }
 
@@ -3662,20 +3711,21 @@
         if (ahead < 0.03 || ahead > 2.1 + lead) continue;
         const key = 'hz' + s.key, said = nav.spoken;
         if (s.kind === 'scale') {
-          if (s.away > 0.6 || said[key + 'a'] || !warnOn('scales')) continue;
+          const own = warnDist('scales');
+          if (s.away > 0.6 || said[key + 'a'] || !warnOn('scales') || (own != null && ahead > own + lead)) continue;
           said[key + 'a'] = true;
-          speak('Weigh station ahead in ' + (ahead > 1.5 ? '2 miles' : ahead > 0.75 ? 'one mile' : 'half a mile') + '.');
+          speak('Weigh station ahead in ' + (own != null ? distWords(ahead) : ahead > 1.5 ? '2 miles' : ahead > 0.75 ? 'one mile' : 'half a mile') + '.');
           return;
         }
         // Bridges: only ones LOWER than your truck and right on your road are spoken (tight ones stay on the stops list).
         // One warning covers every low bridge in the next couple of miles, and never more than one warning every 3 miles.
-        if (s.clearance >= truckM || s.away > 0.05 || said[key + 'a'] || ahead > 1 + lead || !warnOn('bridges')) continue;
+        if (s.clearance >= truckM || s.away > 0.05 || said[key + 'a'] || ahead > (warnDist('bridges') ?? 1) + lead || !warnOn('bridges')) continue;
         const group = currentStops.filter(x => x.kind === 'bridge' && x.clearance < truckM && x.away <= 0.05 && x.mile - here > 0.03 && x.mile - here <= 2.1 + lead);
         group.forEach(x => { said['hz' + x.key + 'a'] = true; });
         if (nav.lastBridgeTalk != null && here >= nav.lastBridgeTalk && here - nav.lastBridgeTalk < 3) return;
         nav.lastBridgeTalk = here;
         const lowest = Math.min(...group.map(x => x.clearance));
-        speak('Warning. ' + (group.length > 1 ? group.length + ' low clearances' : 'Low clearance') + ' ahead in ' + (ahead > 0.75 ? 'one mile' : 'half a mile') + '. ' + spokenFeet(lowest) + ', lower than your truck.');
+        speak('Warning. ' + (group.length > 1 ? group.length + ' low clearances' : 'Low clearance') + ' ahead in ' + (warnDist('bridges') != null ? distWords(ahead) : ahead > 0.75 ? 'one mile' : 'half a mile') + '. ' + spokenFeet(lowest) + ', lower than your truck.');
         return;
       }
     }
@@ -3683,8 +3733,8 @@
     // ----- Railroad crossings: found along the route from the free map data, spoken when one is a quarter mile or so ahead -----
     let crossingsFound = [], crossingsFor = null;
     async function loadCrossings(path) {
-      if (!warnOn('rail') || !path || path.length < 2 || crossingsFor === path) return;
-      crossingsFor = path; crossingsFound = [];
+      if (!(warnOn('rail') || warnOn('narrow')) || !path || path.length < 2 || crossingsFor === path) return;
+      crossingsFor = path; crossingsFound = []; narrowFound = [];
       const mine = path, sections = [];
       let current = [path[0]], sectionMiles = 0;
       for (let i = 1; i < path.length; i++) {
@@ -3696,8 +3746,12 @@
         if (crossingsFor !== mine) return;                                    // a newer route took over
         const line = simplify(section, 20).map(p => p[0].toFixed(4) + ',' + p[1].toFixed(4)).join(',');
         try {
-          const items = await askOverpass('[out:json][timeout:60];node[railway=level_crossing](around:80,' + line + ');out tags center 400;');
-          for (const it of items) if (it.lat != null) crossingsFound.push({ lat: it.lat, lon: it.lon });
+          const items = await askOverpass('[out:json][timeout:60];(node[railway=level_crossing](around:80,' + line + ');' +
+            'way[highway][narrow=yes](around:12,' + line + ');way[highway][maxwidth](around:12,' + line + '););out tags geom 600;');
+          for (const it of items) {
+            if (it.type === 'way') { if (it.geometry && isNarrow(it.tags || {})) narrowFound.push(it.geometry); }
+            else if (it.lat != null) crossingsFound.push({ lat: it.lat, lon: it.lon });
+          }
         } catch (e) { /* optional extra: fine if the free service is busy */ }
       }
     }
@@ -3719,13 +3773,175 @@
     }
     function warnRail(here, lead) {
       if (!warnOn('rail') || voiceTalking > 0 || !crossingsFound.length) return;
-      const list = crossingsOnRoute();
+      const list = crossingsOnRoute(), own = warnDist('rail');
       for (let k = 0; k < list.length; k++) {
         const ahead = list[k] - here;
-        if (ahead < 0.04 || ahead > 0.4 + lead || nav.spoken['rl' + k]) continue;
+        if (ahead < 0.04 || ahead > (own ?? 0.4) + lead || nav.spoken['rl' + k]) continue;
         nav.spoken['rl' + k] = true;
-        speak('Railroad crossing ahead.');
+        speak(own != null ? 'Railroad crossing in ' + distWords(ahead) + '.' : 'Railroad crossing ahead.');
         return;
+      }
+    }
+
+    // ----- Narrow roads, sharp curves, steep grades, state borders and time zones -----
+    // Narrow = the map says so, or lists a width limit under 10 feet. Many narrow roads are simply not marked.
+    let narrowFound = [];
+    function isNarrow(tags) {
+      if (tags.narrow === 'yes') return true;
+      const m = parseHeight(tags.maxwidth || '');                 // (same number formats as bridge heights; meters)
+      return m != null && m > 1.5 && m < 3.05;
+    }
+    function narrowOnRoute(r) {
+      if (r._nar && r._narN === narrowFound.length) return r._nar;
+      const at = [];
+      for (const way of narrowFound) {
+        const hits = [];                                          // points of that road lying right on your line (a side road only touches it once)
+        for (const g of way) {
+          let best = Infinity, i0 = 0;
+          for (let i = 0; i < r.path.length; i += 2) { const d = Math.abs(r.path[i][0] - g.lat) + Math.abs(r.path[i][1] - g.lon); if (d < best) { best = d; i0 = i; } }
+          if (awayFromRoute(r.path, i0, g.lat, g.lon) <= 0.01) hits.push(r.along[i0]);
+        }
+        if (hits.length >= 2 && Math.max(...hits) - Math.min(...hits) > 0.03) at.push(Math.min(...hits));
+      }
+      at.sort((a, b) => a - b);
+      const merged = []; for (const m of at) if (!merged.length || m - merged[merged.length - 1] > 1) merged.push(m);
+      r._nar = merged; r._narN = narrowFound.length;
+      return merged;
+    }
+    // Sharp curves come from the shape of the route line itself: the road swings 60 degrees or more within about 500 feet.
+    // Places where you are turning anyway (intersections, exits) are left out.
+    function curvesOnRoute(r) {
+      if (r._cur) return r._cur;
+      const step = 0.02, pts = [], total = r.along[r.along.length - 1];
+      for (let d = 0, i = 1; d <= total; d += step) {
+        while (i < r.along.length - 1 && r.along[i] < d) i++;
+        const a = r.path[i - 1], b = r.path[i], len = r.along[i] - r.along[i - 1], t = len > 0 ? Math.max(0, Math.min(1, (d - r.along[i - 1]) / len)) : 0;
+        pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      }
+      const bearing = (a, b) => Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI;
+      const turn = [];
+      for (let i = 1; i + 1 < pts.length; i++) turn[i] = ((bearing(pts[i], pts[i + 1]) - bearing(pts[i - 1], pts[i]) + 540) % 360) - 180;
+      const turns = (r.maneuvers || []).filter(m => m.begin_shape_index > 0 && !/^(continue|head|drive)\b/i.test(String(m.instruction || ''))).map(m => r.along[Math.min(m.begin_shape_index, r.along.length - 1)]);
+      const found = [];
+      for (let i = 1; i + 6 < pts.length; i++) {
+        let sum = 0; for (let k = i; k < i + 5; k++) sum += turn[k];
+        const at = i * step;
+        if (Math.abs(sum) < 60 || turns.some(t => t > at - 0.08 && t < at + 0.18)) continue;
+        const last = found[found.length - 1];
+        if (last && at - last.end < 0.3) { last.end = at; if (at - last.mile > 0.25) last.many = true; }
+        else found.push({ mile: at, end: at, many: false });
+      }
+      r._cur = found; return found;
+    }
+    // Steep grades come from the height of the road along the route (sent by HERE with truck routes):
+    // about 3.5% or steeper for a mile or more, or 5% for half a mile. (HERE's heights are smoothed, so a signed 6% grade reads near 4%.)
+    function gradesOnRoute(r) {
+      if (r._grd) return r._grd;
+      const found = [], z = r.elev;
+      if (!z || z.length !== r.path.length) return (r._grd = found);
+      const step = 0.1, h = [], total = r.along[r.along.length - 1];
+      for (let d = 0, i = 1; d <= total; d += step) {
+        while (i < r.along.length - 1 && r.along[i] < d) i++;
+        const len = r.along[i] - r.along[i - 1], t = len > 0 ? Math.max(0, Math.min(1, (d - r.along[i - 1]) / len)) : 0;
+        h.push(z[i - 1] + (z[i] - z[i - 1]) * t);
+      }
+      let run = null;
+      const close = () => { if (run) { const len = run.end - run.mile, pct = Math.round(Math.abs(run.rise) / (len * 1609.344) * 100); if (len >= 1 || (len >= 0.5 && pct >= 5)) found.push({ mile: run.mile, miles: len, down: run.down, pct }); } run = null; };
+      for (let k = 0; k + 3 < h.length; k++) {
+        const grade = (h[k + 3] - h[k]) / (3 * step * 1609.344);          // over 0.3 mile, so one odd reading does not count
+        if (Math.abs(grade) >= 0.035) {
+          const down = grade < 0;
+          if (run && (run.down !== down || k * step > run.end + 0.4)) close();
+          if (!run) run = { mile: k * step, end: k * step, down, from: h[k], rise: 0 };
+          run.end = (k + 3) * step; run.rise = h[k + 3] - run.from;
+        }
+      }
+      close();
+      r._grd = found; return found;
+    }
+    // State / province borders and time zones: the map is asked "which state and time zone is this spot in?" every
+    // 10 miles along the route, then every mile where the answer changes (so a border is placed within about a mile).
+    let zonesFound = [], zonesFor = null;
+    function pointAt(path, along, d) {
+      let lo = 0, hi = along.length - 1;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (along[mid] < d) lo = mid + 1; else hi = mid; }
+      return path[lo];
+    }
+    async function zonesAt(path, along, miles_) {
+      const out = [];
+      for (let from = 0; from < miles_.length; from += 25) {
+        const part = miles_.slice(from, from + 25);
+        const q = '[out:json][timeout:60];' + part.map(d => { const p = pointAt(path, along, d);
+          return 'is_in(' + p[0].toFixed(4) + ',' + p[1].toFixed(4) + ')->.a;(area.a[boundary=timezone][timezone];area.a[boundary=administrative][admin_level=4];);out tags;make mark n=1;out;'; }).join('');
+        let one = { mile: 0, state: null, zone: null }, n = 0;
+        for (const it of await askOverpass(q)) {
+          if (it.type === 'mark') { one.mile = part[n++]; out.push(one); one = { mile: 0, state: null, zone: null }; continue; }
+          const t = it.tags || {};
+          if (t.boundary === 'timezone') one.zone = t.timezone; else one.state = t['name:en'] || t.name;
+        }
+      }
+      return out;
+    }
+    const zoneName = (tz) => { try { return new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'long' }).formatToParts(new Date()).find(p => p.type === 'timeZoneName').value.replace(/ (Standard|Daylight) Time$/, ''); } catch (e) { return null; } };
+    function zoneOffset(tz) {                                      // minutes ahead of universal time, right now
+      const now = new Date(), t = new Date(now.toLocaleString('en-US', { timeZone: tz })), u = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
+      return Math.round((t - u) / 60000);
+    }
+    function zoneChanges(samples) {
+      const found = []; let state = null, zone = null;
+      for (const z of samples) {
+        if (z.state) { if (state && z.state !== state) found.push({ mile: z.mile, kind: 'states', name: z.state }); state = z.state; }
+        if (z.zone && zoneName(z.zone)) {
+          if (zone && zoneName(z.zone) !== zoneName(zone)) found.push({ mile: z.mile, kind: 'zones', name: zoneName(z.zone), shift: zoneOffset(z.zone) - zoneOffset(zone) });
+          zone = z.zone;
+        }
+      }
+      return found;
+    }
+    async function loadZones(path, along) {
+      if (!(warnOn('states') || warnOn('zones')) || zonesFor === path) return;
+      zonesFor = path; zonesFound = [];
+      try {
+        const total = along[along.length - 1], rough = [];
+        for (let d = 0; d < total; d += 10) rough.push(d);
+        rough.push(total);
+        const first = await zonesAt(path, along, rough), fine = [];
+        for (let i = 1; i < first.length; i++) if (first[i].state !== first[i - 1].state || first[i].zone !== first[i - 1].zone)
+          for (let d = first[i - 1].mile + 1; d < first[i].mile; d += 1) fine.push(d);
+        const more = fine.length ? await zonesAt(path, along, fine) : [];
+        let all = first.concat(more).sort((a, b) => a.mile - b.mile);
+        const finest = [];
+        for (let i = 1; i < all.length; i++) if (all[i].mile - all[i - 1].mile <= 1.01 && (all[i].state !== all[i - 1].state || all[i].zone !== all[i - 1].zone))
+          for (let d = all[i - 1].mile + 0.25; d < all[i].mile - 0.01; d += 0.25) finest.push(d);
+        if (finest.length) all = all.concat(await zonesAt(path, along, finest)).sort((a, b) => a.mile - b.mile);
+        if (zonesFor === path) zonesFound = zoneChanges(all);
+      } catch (e) { if (zonesFor === path) { zonesFor = null; setTimeout(() => { if (currentRoute && currentRoute.path === path) loadZones(path, along); }, 60000); } }   // the free service was busy: try again in a minute
+    }
+    function loadRoadInfo(again) {
+      const r = currentRoute; if (!r) return;
+      if (again) { crossingsFor = null; zonesFor = null; }
+      loadCrossings(r.path).catch(() => { }).then(() => loadZones(r.path, r.along));
+    }
+    const miWords = (m) => { const n = Math.max(1, Math.round(m)); return n + (n === 1 ? ' mile' : ' miles'); };
+    // One warning at a time, never on top of a turn prompt (it simply tries again on the next GPS reading).
+    function warnRoad(here, lead) {
+      const r = currentRoute; if (!r || voiceTalking > 0) return;
+      const said = nav.spoken, due = (key, mile, near, far) => { const a = mile - here; return a > near && a <= far + lead && !said[key]; };
+      const say1 = (key, text) => { said[key] = true; speak(text); };
+      const when = (id, ahead) => warnDist(id) != null ? ' in ' + distWords(ahead) : ' ahead';
+      if (warnOn('grades')) for (const g of gradesOnRoute(r)) { const k = 'gr' + g.mile.toFixed(1);
+        if (due(k, g.mile, 0.05, warnDist('grades') ?? 0.6)) return say1(k, 'Steep ' + (g.down ? 'downgrade' : 'climb') + when('grades', g.mile - here) + ', for about ' + miWords(g.miles) + '.'); }
+      if (warnOn('curves')) for (const c of curvesOnRoute(r)) { const k = 'cv' + c.mile.toFixed(1);
+        if (due(k, c.mile, 0.03, warnDist('curves') ?? 0.3)) return say1(k, (c.many ? 'Sharp curves' : 'Sharp curve') + when('curves', c.mile - here) + '.'); }
+      if (warnOn('narrow') && narrowFound.length) for (const m of narrowOnRoute(r)) { const k = 'nr' + m.toFixed(1);
+        if (due(k, m, 0.03, warnDist('narrow') ?? 0.4)) return say1(k, 'Narrow road' + when('narrow', m - here) + '.'); }
+      for (const z of zonesFound) { const k = z.kind + z.name + z.mile.toFixed(0), a = here - z.mile;      // said as you cross
+        const own = warnDist(z.kind);
+        if (a < -(own != null ? own + lead : 0.3) || a > 2 || said[k] || !warnOn(z.kind)) continue;
+        const soon = own != null && -a > 0.07 ? ' in ' + distWords(-a) : '';
+        if (z.kind === 'states') return say1(k, 'Entering ' + z.name + soon + '.');
+        const h = Math.abs(z.shift) / 60;
+        return say1(k, 'Entering the ' + z.name + ' time zone' + soon + '.' + (z.shift ? ' Clocks go ' + (z.shift > 0 ? 'ahead ' : 'back ') + (h === 1 ? 'one hour.' : h + ' hours.') : ''));
       }
     }
 
@@ -3936,14 +4152,15 @@
     async function offRoute(lat, lon, missedTurn) {
       const now = Date.now();
       if (nav.rerouting || now - nav.lastReroute < 10000) return;   // at most once every 10 seconds
+      closeFaster();
       nav.rerouting = true; nav.lastReroute = now;
       speak(missedTurn ? 'You missed the turn. Recalculating.' : 'Recalculating.');
       navNote('↻ Off route - recalculating...');
       try { await adoptRoute(await quickRoute(lat, lon)); }
       catch (e) { nav.rerouting = false; navNote('Cannot recalculate right now. Keep going, trying again...'); }     // it tries again after 10 s while you are still off the line
     }
-    // With live traffic on, every 8 minutes the app quietly checks for a route that is clearly faster than the one you are on
-    // (at least 4 minutes), and switches to it if there is one.
+    // With live traffic on, every 8 minutes the app quietly asks for the drive time from where you are. It switches to a
+    // clearly faster route (at least 4 minutes) if there is one, and otherwise brings the ETA up to date with the traffic.
     async function checkForFasterRoute() {
       nav.lastTrafficCheck = Date.now();
       if (!nav.active || nav.rerouting || !nav.last) return;
@@ -3953,15 +4170,62 @@
         if (!nav.active || !info) return;
         const saved = info.seconds - found.choice.seconds;
         if (saved >= 240) {
-          await adoptRoute(found);
-          const minutes = Math.round(saved / 60);
-          navNote('⚡ Faster route found: saves about ' + minutes + ' min');
-          speak('Faster route found. It saves about ' + minutes + ' minutes.');
-        }
+          if (nav.fasterNo == null || saved >= nav.fasterNo + 240) offerFaster(found, saved, info);      // you said no before: only ask again if it got much better
+        } else refreshTripTime(found.choice, info);
       } catch (e) { /* a failed check is fine: the next one is in 8 minutes */ }
     }
+    // The faster-route question: the new road is drawn in green over a zoomed-out map, with Go and Dismiss.
+    // No answer in 30 seconds means you stay on your route.
+    const fr = { found: null, saved: 0, left: 0, timer: 0, line: null, zoom: 15 };
+    function offerFaster(found, saved, info) {
+      if (fr.found || va.key) return;
+      fr.found = found; fr.saved = saved; fr.left = 30; fr.zoom = map.getZoom();
+      const path = found.choice.path, minutes = Math.round(saved / 60);
+      fr.line = L.layerGroup([L.polyline(path, { color: '#fff', weight: 11, opacity: 0.92, interactive: false }), L.polyline(path, { color: '#16a34a', weight: 7, interactive: false })]).addTo(map);
+      rot.preview = true; nav.follow = false; syncRecenterTile();
+      const box = document.getElementById('fasterCard'); box.innerHTML = '';
+      const t = document.createElement('b'); t.textContent = 'Faster route: saves about ' + minutes + ' min';
+      const sub = document.createElement('small');
+      sub.textContent = 'New ETA ' + clockText(new Date(info.arrive.getTime() - saved * 1000)) + ' (now ' + clockText(info.arrive) + ') · ' + found.choice.miles.toFixed(0) + ' mi. Green is the new route.';
+      const row = document.createElement('div'); row.className = 'vaBtns';
+      const go = document.createElement('button'); go.type = 'button'; go.className = 'go'; go.textContent = 'Go'; go.onclick = takeFaster;
+      const no = document.createElement('button'); no.type = 'button'; no.className = 'no'; no.textContent = 'Dismiss (30)'; no.onclick = dismissFaster;
+      row.append(go, no); box.append(t, sub, row); box.classList.add('on');
+      updateViaEta();
+      const ahead = currentRoute.path.slice(nav.index);
+      map.fitBounds(L.latLngBounds(path.concat(ahead.length ? ahead : currentRoute.path)), { paddingTopLeft: [30, 30], paddingBottomRight: [30, box.offsetHeight + 140], animate: false });
+      speak('Faster route found. It saves about ' + minutes + ' minutes. Tap Go to take it.');
+      fr.timer = setInterval(() => { fr.left--; if (fr.left <= 0) dismissFaster(); else no.textContent = 'Dismiss (' + fr.left + ')'; }, 1000);
+    }
+    function closeFaster() {
+      if (!fr.found) return;
+      clearInterval(fr.timer); fr.found = null;
+      if (fr.line) { map.removeLayer(fr.line); fr.line = null; }
+      const box = document.getElementById('fasterCard'); box.classList.remove('on'); box.innerHTML = '';
+      rot.preview = false; nav.follow = true; syncRecenterTile();
+      if (nav.last) map.setView(nav.last, fr.zoom, { animate: false });
+      updateViaEta();
+    }
+    function dismissFaster() { nav.fasterNo = fr.saved; closeFaster(); }
+    async function takeFaster() {
+      const found = fr.found, minutes = Math.round(fr.saved / 60);
+      closeFaster(); if (!found || !nav.active) return;
+      try { await adoptRoute(found); rememberTrip(); navNote('⚡ On the faster route: saves about ' + minutes + ' min'); }
+      catch (e) { navNote('Could not switch routes. Staying on yours.'); }
+    }
+    // Takes the fresh drive time if it is for the road you are on (about the same miles left), or if even the best route now
+    // takes longer than the old estimate (so yours does too). A free-router answer has no traffic in it and is ignored.
+    function refreshTripTime(fresh, info) {
+      if (fresh.delaySeconds == null || !currentTrip || !info.miles) return;
+      const fraction = info.miles / currentTrip.miles;
+      const sameRoad = Math.abs(fresh.miles - info.miles) <= Math.max(1, info.miles * 0.03);
+      if (!(fraction > 0.01) || !(sameRoad || fresh.seconds > info.seconds)) return;
+      currentTrip.hours = fresh.seconds / 3600 / fraction;
+      currentTrip.delay = fresh.delaySeconds / fraction;
+      updateEta(); updateViaEta();
+    }
     setInterval(() => {
-      if (nav.active && !nav.rerouting && trafficOn() && hereReady() && hereRoutingOn() && Date.now() - (nav.lastTrafficCheck || 0) > 8 * 60 * 1000) checkForFasterRoute();
+      if (nav.active && !nav.rerouting && !fr.found && !va.key && !(nav.nextDist < 0.75) && trafficOn() && hereReady() && hereRoutingOn() && Date.now() - (nav.lastTrafficCheck || 0) > 8 * 60 * 1000) checkForFasterRoute();
     }, 30000);
 
     async function startNav() {
@@ -3969,7 +4233,7 @@
       askForDrivingNotice();
       if (!currentRoute) { say('Find a route first, then press Start driving.'); return; }
       if (!navigator.geolocation) { say('This device has no GPS access.'); return; }
-      nav.active = true; nav.startedAt = Date.now(); nav.index = 0; nav.spoken = {}; nav.speed = null; nav.spAt = 0; nav.limitSaid = null; nav.limitNew = null; nav.limitAnnI = null; nav.limitAnnounced = null; nav.nextDist = null; nav.lastStopTalk = null; nav.lastBridgeTalk = null; nav.follow = true; nav.last = null; nav.offCount = 0; nav.lastTrafficCheck = Date.now();
+      nav.active = true; nav.startedAt = Date.now(); nav.index = 0; nav.spoken = {}; nav.speed = null; nav.spAt = 0; nav.limitSaid = null; nav.limitNew = null; nav.limitAnnI = null; nav.limitAnnounced = null; nav.nextDist = null; nav.lastStopTalk = null; nav.lastBridgeTalk = null; nav.follow = true; nav.last = null; nav.offCount = 0; nav.lastTrafficCheck = Date.now(); nav.fasterNo = null;
       syncRecenterTile();
       document.body.classList.add('driving');   // driving mode: big next-turn card, search card hidden
       setSheet('peek');
@@ -4087,7 +4351,7 @@
     }
     function stopNav() {
       nav.active = false; nav.follow = true;
-      closeViaArrive(); va.dismissed.clear(); updateViaEta();
+      closeFaster(); closeViaArrive(); va.dismissed.clear(); updateViaEta();
       showWholeRoute();
       renderPlan();
       if (redrawStops) setTimeout(redrawStops, 0);                 // not driving any more: the whole route's stops again                                   // the Route menu's first line goes back to the planned leave / arrive times
@@ -4261,7 +4525,8 @@
       chosenRoute = index;
       const path = choice.path, { start, end } = lastSearch;
       // The turn-by-turn steps, used by the Route tab and live navigation.
-      currentRoute = { path, along: choice.along, maneuvers: choice.maneuvers, speeds: choice.speeds || [], jams: choice.jams || [] };
+      currentRoute = { path, along: choice.along, maneuvers: choice.maneuvers, speeds: choice.speeds || [], jams: choice.jams || [], elev: choice.elev || null };
+      setTimeout(() => loadRoadInfo(false), 3000);                  // after the stop search has had a head start
       fixArrivalSide(currentRoute, lastSearch && lastSearch.end);
       labelVias(currentRoute); renderVias();
       renderDirections();
@@ -4648,9 +4913,11 @@
       };
       readVarint();                                          // format version
       const header = readVarint(), factor = 10 ** (header & 15);
+      const third = (header >> 4) & 7, thirdFactor = 10 ** ((header >> 7) & 15), heights = [];      // a third number per point (height), when asked for
       const readSigned = () => { const v = readVarint(); return v % 2 === 1 ? -((v + 1) / 2) : v / 2; };
-      const points = []; let lat = 0, lon = 0;
-      while (i < text.length) { lat += readSigned(); lon += readSigned(); points.push([lat / factor, lon / factor]); }
+      const points = []; let lat = 0, lon = 0, z = 0;
+      while (i < text.length) { lat += readSigned(); lon += readSigned(); points.push([lat / factor, lon / factor]); if (third) { z += readSigned(); heights.push(z / thirdFactor); } }
+      if (third) points.heights = heights;
       return points;
     }
 
@@ -4684,7 +4951,11 @@
       const vias = routeVias();
       if (vias.length) params.via = vias.map(v => (v.access || v).lat.toFixed(6) + ',' + (v.access || v).lon.toFixed(6));   // stops on the way, in order
       else if (extra.alternatives) params.alternatives = String(extra.alternatives);
-      const data = await hereFetch('https://router.hereapi.com/v8/routes', params);
+      let data;
+      if (warnOn('grades')) {                                     // ask for road heights too; if that is refused, get the route without them
+        try { data = await hereFetch('https://router.hereapi.com/v8/routes', { ...params, return: params.return + ',elevation' }); }
+        catch (e) { data = await hereFetch('https://router.hereapi.com/v8/routes', params); }
+      } else data = await hereFetch('https://router.hereapi.com/v8/routes', params);
       if (wantTolls) hereBump();                         // HERE counts asking for toll prices as one extra request
       if (!(data.routes || []).length) throw new Error('HERE found no truck route between those places.');
       const candidates = data.routes.map(hereRouteToCandidate);
@@ -4694,7 +4965,7 @@
 
     // Turns one route from HERE into the shape the rest of the app uses (the same one the free router's routes are given).
     function hereRouteToCandidate(route) {
-      let path = [], seconds = 0, meters = 0, hasToll = false, hasFerry = false, tollTotal = 0, tollPriced = false, baseSeconds = 0, hasBase = true;
+      let elev = [], path = [], seconds = 0, meters = 0, hasToll = false, hasFerry = false, tollTotal = 0, tollPriced = false, baseSeconds = 0, hasBase = true;
       const jams = [];                         // jams: [{i: spot on the route line, ratio: traffic speed / normal speed from there on}]
       const maneuvers = [], speeds = [];       // speeds: [{i: spot on the route line, mph: posted limit from there on}]
       // HERE's instructions end with a distance sentence ("Go for 3 mi."). Our screens show the distance themselves.
@@ -4702,6 +4973,7 @@
       for (const section of route.sections || []) {
         const points = decodeFlexPolyline(section.polyline);
         const base = path.length ? path.length - 1 : 0;           // a later section starts where the previous one ended
+        if (points.heights) elev = elev.concat(path.length ? points.heights.slice(1) : points.heights);
         path = path.length ? path.concat(points.slice(1)) : points;
         seconds += (section.summary && section.summary.duration) || 0;
         // "baseDuration" is the time WITHOUT live traffic, so the difference is the traffic delay.
@@ -4738,7 +5010,7 @@
       }
       return {
         trip: { summary: { length: meters / 1609.344, time: seconds, has_toll: hasToll, has_ferry: hasFerry }, legs: [{ maneuvers }] },
-        path, tollCost: tollPriced ? tollTotal : null,
+        path, elev: elev.length === path.length ? elev : null, tollCost: tollPriced ? tollTotal : null,
         speeds: speeds.sort((a, b) => a.i - b.i),
         jams: jams.sort((a, b) => a.i - b.i),
         delaySeconds: trafficOn() && hasBase ? Math.max(0, seconds - baseSeconds) : null      // null = not known / traffic is off
@@ -4929,9 +5201,8 @@
     document.getElementById('navBar').onclick = () => { if (!nav.active) document.getElementById('navBar').style.display = 'none'; };
 
     // ---------- The arrival bar ----------
-    // Shows when you will arrive, or how much time is left (tap the bar to switch), plus the distance left and, if live
-    // traffic is on, how much traffic is adding. While you drive it counts down; before that it assumes you leave now.
-    function etaMode() { try { return localStorage.getItem('etaMode') === 'left' ? 'left' : 'arrive'; } catch (e) { return 'arrive'; } }
+    // Shows when you will arrive, the time left and the distance left, side by side. With Live traffic
+    // on, the times are refreshed while you drive (see checkForFasterRoute). While you drive it counts down; before that it assumes you leave now.
     function clockText(date) {
       const sameDay = date.toDateString() === new Date().toDateString();
       return (sameDay ? '' : date.toLocaleDateString([], { weekday: 'short' }) + ' ') + date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -4957,21 +5228,11 @@
       const info = etaNumbers();
       if (!info) return;
       const arrive = 'Arrive ' + clockText(info.arrive), left = formatDuration(info.seconds + info.breakSeconds) + ' left';
-      const breaksNote = info.breakSeconds ? ' · incl. ' + formatDuration(info.breakSeconds) + ' of required breaks' : '';
       const planTop = document.getElementById('planTop');                 // the Route menu's first line follows along while driving
       if (nav.active && planTop && planTop.firstChild && planTop.firstChild.nodeType === 3) planTop.firstChild.textContent = 'Driving now  →  arrive ' + clockText(info.arrive) + ' (' + left + ')';
-      const arriveIsMain = etaMode() === 'arrive';
-      document.getElementById('etaBig').textContent = arriveIsMain ? arrive : left;
-      document.getElementById('etaSmall').textContent = (arriveIsMain ? left : arrive) + ' · ' + info.miles.toFixed(0) + ' mi' + breaksNote;
-      const delay = document.getElementById('etaDelay');
-      if (info.delay == null) { delay.textContent = ''; delay.className = ''; }
-      else if (info.delay < 120) { delay.textContent = 'No traffic delay'; delay.className = 'ok'; }
-      else { delay.textContent = '+' + Math.round(info.delay / 60) + ' min traffic'; delay.className = 'slow'; }
+      document.getElementById('etaBig').innerHTML = '<small>ETA</small> ' + clockText(info.arrive);        // (clockText only ever gives a day and a time)
+      document.getElementById('etaSmall').innerHTML = '<span>' + formatDuration(info.seconds + info.breakSeconds) + ' \u00b7</span> <span>' + info.miles.toFixed(0) + ' mi</span>';
     }
-    document.getElementById('etaBar').addEventListener('click', () => {
-      try { localStorage.setItem('etaMode', etaMode() === 'arrive' ? 'left' : 'arrive'); } catch (e) { }
-      updateEta();
-    });
     setInterval(() => { if (currentRoute) updateEta(); }, 30000);      // keep the clock time current
 
     // ---------- Posted speed limit sign ----------
@@ -4998,8 +5259,7 @@
       document.getElementById('speedLbl').innerHTML = truckLimitAt(nav.index) ? 'TRUCK<br>LIMIT' : 'SPEED<br>LIMIT';
       announceLimitChange(limit);
     }
-    // Says "Speed limit 55." when the posted limit changes. It waits a few seconds to be sure the change is real (the map data
-    // has a few short blips), never talks over a turn prompt, and gives up if the moment has passed.
+    // Warns before the posted limit goes down. It never talks over a turn prompt.
     function speakLimitsOn() { return warnOn('limits'); }
     // The next real change of the posted limit ahead on the route (a stretch shorter than 0.1 mile is a blip and is skipped).
     function nextLimitChange(index) {
@@ -5017,30 +5277,19 @@
       }
       return null;
     }
-    // Only decreases are announced, as "Speed limit change ahead.", about 1000 feet ahead (1500 feet above 55 mph), a little earlier at speed.
+    // Only decreases are announced, as "Speed limit decreased ahead.", about 1000 feet ahead (1500 feet above 55 mph), a little earlier at speed.
     function announceLimitAhead() {
       if (!speakLimitsOn() || voiceTalking > 0) return;
       const ch = nextLimitChange(nav.index); if (!ch) return;
       const lead = Math.min(0.06, (nav.speed || 0) * 2.5), fast = (nav.speed || 0) * 3600 > 55;
-      const NEAR_FT = fast ? 1500 : 1000;
+      const own = warnDist('limits'), NEAR_FT = own != null ? own * 5280 : fast ? 1500 : 1000;
       if (ch.ahead > NEAR_FT / 5280 + lead || ch.ahead < 0.02 || nav.limitAnnI === ch.i) return;
       nav.limitAnnI = ch.i; nav.limitAnnounced = ch.mph;
-      speak('Speed limit change ahead.');
+      speak('Speed limit decreased ahead.');
     }
     function announceLimitChange(limit) {
       if (!nav.active || !currentRoute || !limit) return;
-      announceLimitAhead();
-      const here = currentRoute.along[Math.min(nav.index, currentRoute.along.length - 1)];
-      if (nav.limitSaid == null) { nav.limitSaid = limit; nav.limitNew = null; return; }          // first reading: remember it, say nothing
-      if (limit === nav.limitSaid) { nav.limitNew = null; return; }
-      if (!nav.limitNew || nav.limitNew.mph !== limit) nav.limitNew = { mph: limit, mile: here };
-      const held = here - nav.limitNew.mile;                                                       // miles driven since it changed
-      if (held < 0.04) return;                                                                      // wait a few seconds: is it a blip?
-      if (held > 0.4) { nav.limitSaid = limit; nav.limitNew = null; return; }                      // too late to be useful: just remember it
-      if (voiceTalking > 0) return;                                                                 // a prompt is being spoken: try again next reading
-      const was = nav.limitSaid; nav.limitSaid = limit; nav.limitNew = null;
-      if (nav.limitAnnounced === limit) { nav.limitAnnounced = null; return; }                      // already said ahead of time
-      if (limit < was && speakLimitsOn()) speak('Speed limit change.');                              // a decrease the ahead call missed
+      announceLimitAhead();                       // only the heads-up before a lower limit; nothing more is said at the sign itself
     }
 
     // ---------- Show my location when the app opens ----------
